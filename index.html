@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GharTak - Instant Local Delivery</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="manifest" href="manifest.json">
+
+</head>
+<body>
+
+    <!-- 1. मॉडर्न स्टिकी हेडर -->
+    <header class="app-header">
+        <div class="header-top">
+            <div class="brand-box">
+                <span class="logo-icon">⚡</span>
+                <div>
+                    <h1 class="brand-name">GharTak</h1>
+                    <p class="location-text">📍 Delivering in 20 mins • Your City</p>
+                </div>
+            </div>
+            <a href="admin.html" target="_blank" class="admin-link-btn">Admin Panel</a>
+        </div>
+        <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="search-input" placeholder="Search for samosa, paneer, milk, or shops...">
+        </div>
+    </header>
+
+    <!-- 2. मुख्य होम व्यू -->
+    <main id="shops-view" class="container">
+        
+        <!-- प्रोमो बैनर -->
+        <div class="promo-banner">
+            <div class="promo-text">
+                <span class="promo-tag">LOCAL SPECIAL</span>
+                <h2>Craving Something Delicious?</h2>
+                <p>Order from your city's most famous shops at your doorstep.</p>
+            </div>
+            <div class="promo-emoji">🛵💨</div>
+        </div>
+
+        <!-- कैटेगरी फ़िल्टर बटन -->
+        <div class="category-pills" id="category-filters">
+            <button class="pill active" data-cat="All">All Shops</button>
+            <button class="pill" data-cat="Sweets & Snacks">🍔 Snacks & Sweets</button>
+            <button class="pill" data-cat="Lunch & Dinner">🍛 Lunch & Dinner</button>
+            <button class="pill" data-cat="Daily Essentials & Grocery">🛒 Grocery</button>
+        </div>
+
+        <h2 class="section-title">Popular Shops Near You</h2>
+        <div id="shops-list" class="shops-grid"></div>
+    </main>
+
+    <!-- 3. दुकान का मेनू व्यू -->
+    <section id="menu-view" class="container hidden">
+        <button id="back-to-shops" class="back-btn">← Back to All Shops</button>
+        <div id="selected-shop-header" class="shop-banner"></div>
+        <h3 class="section-title">Menu Items</h3>
+        <div id="menu-list" class="menu-list"></div>
+    </section>
+
+    <!-- 4. नीचे तैरता हुआ कार्ट बार -->
+    <div id="floating-cart" class="floating-cart hidden">
+        <div class="cart-info-left">
+            <span id="cart-count" class="cart-badge">0 Items</span>
+            <strong id="cart-total" class="cart-price">₹0</strong>
+        </div>
+        <button id="open-checkout-btn" class="checkout-trigger-btn">View Cart & Order →</button>
+    </div>
+
+    <!-- 5. चेकआउट मॉडल -->
+    <div id="checkout-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🛍️ Confirm Your Order</h3>
+                <button id="close-checkout" class="close-btn">✕</button>
+            </div>
+            <div id="checkout-items" class="checkout-items-list"></div>
+            <div class="bill-summary">
+                <p>Item Total: <span id="sub-total">₹0</span></p>
+                <p>Delivery Partner Fee: <span id="delivery-fee">₹20</span></p>
+                <h4>To Pay (COD): <span id="grand-total">₹0</span></h4>
+            </div>
+            <form id="order-form">
+                <input type="text" id="cust-name" placeholder="Your Full Name" required>
+                <input type="tel" id="cust-phone" placeholder="10-Digit Mobile Number" pattern="[0-9]{10}" required>
+                <textarea id="cust-address" placeholder="House No, Street, & Famous Landmark" rows="2" required></textarea>
+                <button type="submit" id="submit-order-btn" class="primary-btn full-width">Place Order (Cash on Delivery)</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- डेटा और लॉजिक फाइलें -->
+    <script src="js/data.js"></script>
+    <script type="module" src="js/app.js"></script>
+    <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
+
+</body>
+</html>
