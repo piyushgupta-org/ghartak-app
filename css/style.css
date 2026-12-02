@@ -1,0 +1,529 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+body {
+    background-color: #f1f5f9;
+    color: #1e293b;
+    padding-bottom: 90px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* 1. हेडर */
+.app-header {
+    background: #ffffff;
+    padding: 14px 18px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.brand-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.logo-icon {
+    background: linear-gradient(135deg, #16a34a, #059669);
+    color: white;
+    font-size: 20px;
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+}
+
+.brand-name {
+    font-size: 20px;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.5px;
+}
+
+.location-text {
+    font-size: 12px;
+    color: #64748b;
+    font-weight: 500;
+}
+
+.admin-link-btn {
+    border: 1.5px solid #16a34a;
+    color: #16a34a;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.admin-link-btn:hover {
+    background: #16a34a;
+    color: #fff;
+}
+
+.search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.search-icon {
+    position: absolute;
+    left: 14px;
+    font-size: 14px;
+}
+
+.search-box input {
+    width: 100%;
+    padding: 11px 15px 11px 38px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 14px;
+    background-color: #f8fafc;
+    outline: none;
+    transition: 0.2s;
+}
+
+.search-box input:focus {
+    border-color: #16a34a;
+    background-color: #fff;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.1);
+}
+
+/* 2. कंटेनर और बैनर */
+.container {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 16px;
+}
+
+.promo-banner {
+    background: linear-gradient(135deg, #065f46 0%, #16a34a 100%);
+    color: white;
+    border-radius: 16px;
+    padding: 18px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+    box-shadow: 0 8px 20px rgba(22, 163, 74, 0.2);
+}
+
+.promo-tag {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.promo-banner h2 {
+    font-size: 18px;
+    margin: 6px 0 4px;
+}
+
+.promo-banner p {
+    font-size: 12px;
+    opacity: 0.9;
+}
+
+.promo-emoji {
+    font-size: 36px;
+}
+
+/* 3. कैटेगरी पिल्स */
+.category-pills {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    scrollbar-width: none;
+}
+
+.category-pills::-webkit-scrollbar {
+    display: none;
+}
+
+.pill {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.pill.active {
+    background: #0f172a;
+    color: #ffffff;
+    border-color: #0f172a;
+}
+
+.section-title {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    color: #0f172a;
+}
+
+/* 4. दुकानों के कार्ड्स */
+.shops-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.shop-card {
+    background: #ffffff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.shop-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+
+.shop-img-wrapper {
+    position: relative;
+}
+
+.shop-card img {
+    width: 100%;
+    height: 170px;
+    object-fit: cover;
+    display: block;
+}
+
+.delivery-pill {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    background: rgba(255, 255, 255, 0.95);
+    color: #0f172a;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+
+.shop-info {
+    padding: 14px 16px;
+}
+
+.shop-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.shop-name {
+    font-size: 17px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.rating-badge {
+    background-color: #16a34a;
+    color: #fff;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.shop-meta {
+    font-size: 13px;
+    color: #64748b;
+}
+
+/* 5. मेनू आइटम्स */
+.back-btn {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    padding: 8px 14px;
+    border-radius: 10px;
+    color: #0f172a;
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 14px;
+    cursor: pointer;
+}
+
+.shop-banner {
+    background: #fff;
+    padding: 16px;
+    border-radius: 14px;
+    margin-bottom: 18px;
+    border-left: 5px solid #16a34a;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+
+.menu-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.menu-item {
+    background: #fff;
+    padding: 15px;
+    border-radius: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+
+.veg-icon {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid #16a34a;
+    border-radius: 3px;
+    position: relative;
+    margin-bottom: 4px;
+}
+
+.veg-icon::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    background: #16a34a;
+    border-radius: 50%;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.item-details h4 {
+    font-size: 15px;
+    color: #0f172a;
+    margin-bottom: 4px;
+}
+
+.item-price {
+    font-weight: 700;
+    color: #334155;
+    font-size: 14px;
+}
+
+.add-btn {
+    background-color: #f0fdf4;
+    color: #16a34a;
+    border: 1.5px solid #16a34a;
+    padding: 7px 20px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.qty-controls {
+    display: flex;
+    align-items: center;
+    background-color: #16a34a;
+    color: #fff;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.qty-controls button {
+    background: none;
+    border: none;
+    color: #fff;
+    padding: 7px 12px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.qty-controls span {
+    padding: 0 8px;
+    font-weight: 700;
+}
+
+/* 6. कार्ट बार और मॉडल */
+.floating-cart {
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 92%;
+    max-width: 570px;
+    background: linear-gradient(135deg, #15803d, #16a34a);
+    color: #fff;
+    padding: 12px 16px;
+    border-radius: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 8px 25px rgba(22, 163, 74, 0.35);
+    z-index: 200;
+}
+
+.cart-info-left {
+    display: flex;
+    flex-direction: column;
+}
+
+.cart-badge {
+    font-size: 11px;
+    text-transform: uppercase;
+    opacity: 0.9;
+}
+
+.cart-price {
+    font-size: 17px;
+}
+
+.checkout-trigger-btn {
+    background: #fff;
+    color: #15803d;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(15, 23, 42, 0.65);
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    z-index: 300;
+}
+
+.modal-content {
+    background: #fff;
+    width: 100%;
+    max-width: 600px;
+    border-radius: 22px 22px 0 0;
+    padding: 22px;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 12px;
+}
+
+.close-btn {
+    background: #f1f5f9;
+    border: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.checkout-items-list {
+    margin-bottom: 15px;
+    max-height: 150px;
+    overflow-y: auto;
+}
+
+.checkout-item-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px dashed #e2e8f0;
+    font-size: 14px;
+}
+
+.bill-summary {
+    background: #f8fafc;
+    padding: 14px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+    border: 1px solid #e2e8f0;
+}
+
+.bill-summary p {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    color: #475569;
+    margin-bottom: 6px;
+}
+
+.bill-summary h4 {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #cbd5e1;
+    color: #0f172a;
+}
+
+#order-form input, #order-form textarea {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 10px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 14px;
+    outline: none;
+}
+
+#order-form input:focus, #order-form textarea:focus {
+    border-color: #16a34a;
+}
+
+.primary-btn {
+    background: #16a34a;
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.full-width {
+    width: 100%;
+    padding: 14px;
+}
