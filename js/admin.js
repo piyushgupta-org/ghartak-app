@@ -1,4 +1,5 @@
-import { db, collection, onSnapshot, doc, updateDoc } from "./firebase-config.js";
+import { db, collection, addDoc, onSnapshot, doc, updateDoc, setDoc, deleteDoc } from "./firebase-config.js";
+
 
 const ordersListEl = document.getElementById("admin-orders-list");
 const totalOrdersEl = document.getElementById("total-orders-count");
@@ -6,7 +7,7 @@ const pendingOrdersEl = document.getElementById("pending-orders-count");
 
 let previousOrderCount = null;
 const orderAlarm = new Audio("ring.mp3");
-orderAlarm.loop = false; // जब तक आप ऑर्डर देखेंगे नहीं, रिंग बजती रहेगी
+orderAlarm.loop = false;
 
 function playOrderRing() {
      orderAlarm.currentTime = 0;
@@ -107,3 +108,29 @@ onSnapshot(collection(db, "orders"), (snapshot) => {
 }, (error) => {
     ordersListEl.innerHTML = `<p style="color:red;">Database Error: ${error.message}</p>`;
 });
+
+// Add New Shop to Firebase
+document.getElementById("add-shop-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = document.getElementById("new-shop-name").value.trim();
+    const category = document.getElementById("new-shop-cat").value;
+    const deliveryTime = document.getElementById("new-shop-time").value.trim();
+    const image = document.getElementById("new-shop-img").value.trim();
+    const rawMenu = document.getElementById("new-shop-menu").value.trim();
+
+    // हर लाइन को "आइटम का नाम - कीमत" में बदलें
+    const menu = rawMenu.split("\n").map((line, index) => {
+        const parts = line.split("-");
+        const itemName = parts[0] ? parts[0].trim() : "Item";
+        const itemPrice = parts[1] ? parseInt(parts[1].trim()) : 50;
+        return { id: "item_" + Date.now() + "_" + index, name: itemName, price: itemPrice };
+    });
+
+    await addDoc(collection(db, "shops"), {
+        name, category, deliveryTime, image, rating: "4.5", menu
+    });
+
+    alert("✅ New Shop Published Live!");
+    e.target.reset();
+});
+

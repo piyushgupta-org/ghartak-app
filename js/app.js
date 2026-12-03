@@ -57,7 +57,7 @@ document.querySelectorAll(".pill").forEach(btn => {
 
         const category = btn.getAttribute("data-cat");
         if (category === "All") {
-            renderShops(shopsData);
+            renderShops(allShops);
         } else {
             const filtered = shopsData.filter(shop => shop.category === category);
             renderShops(filtered);
@@ -162,9 +162,12 @@ document.getElementById("back-to-shops").addEventListener("click", () => {
     shopsView.classList.remove("hidden");
 });
 
+
+//search vala part
+
 searchInput.addEventListener("input", (e) => {
     const query = e.target.value.toLowerCase();
-    const filtered = shopsData.filter(shop => 
+    const filtered = allShops.filter(shop => 
         shop.name.toLowerCase().includes(query) || 
         shop.menu.some(m => m.name.toLowerCase().includes(query))
     );
@@ -328,6 +331,19 @@ paymentSelect.addEventListener("change", () => {
         upiBox.classList.add("hidden");
     }
 });
+
+// Load Live Shops from Firebase + Static Shops
+let allShops = [...shopsData];
+
+onSnapshot(collection(db, "shops"), (snapshot) => {
+    let liveShops = [];
+    snapshot.forEach(docSnap => {
+        liveShops.push({ id: docSnap.id, ...docSnap.data() });
+    });
+    allShops = [...shopsData, ...liveShops];
+    renderShops(allShops);
+});
+
 
 
 
