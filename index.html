@@ -20,6 +20,8 @@
                     <p class="location-text">📍 Delivering in 20 mins • Your City</p>
                 </div>
             </div>
+                        <button id="my-orders-btn" class="admin-link-btn">My Orders 📦</button>
+
         </div>
         <div class="search-box">
             <span class="search-icon">🔍</span>
@@ -86,10 +88,30 @@
                 <input type="text" id="cust-name" placeholder="Your Full Name" required>
                 <input type="tel" id="cust-phone" placeholder="10-Digit Mobile Number" pattern="[0-9]{10}" required>
                 <textarea id="cust-address" placeholder="House No, Street, & Famous Landmark" rows="2" required></textarea>
+                <button type="button" id="get-gps-btn" class="outline-btn full-width" style="margin-bottom:10px; border-style:dashed;">
+    📍 Share Live GPS Location (Optional)
+             </button>
+             <input type="hidden" id="cust-gps-link" value="">
+
                 <button type="submit" id="submit-order-btn" class="primary-btn full-width">Place Order (Cash on Delivery)</button>
             </form>
         </div>
     </div>
+
+    <div id="orders-modal" class="modal hidden">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>📦 Track Your Orders</h3>
+            <button id="close-orders-modal" class="close-btn">✕</button>
+        </div>
+        <div class="track-search-box">
+            <input type="tel" id="track-phone-input" placeholder="10-digit mobile number" maxlength="10">
+            <button id="search-orders-btn" class="primary-btn">Track</button>
+        </div>
+        <div id="customer-orders-list" class="checkout-items-list" style="margin-top:15px;"></div>
+    </div>
+</div>
+
 
     <!-- डेटा और लॉजिक फाइलें -->
     <script src="js/data.js"></script>
