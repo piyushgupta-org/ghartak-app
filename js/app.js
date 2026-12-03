@@ -174,8 +174,13 @@ searchInput.addEventListener("input", (e) => {
     renderShops(filtered);
 });
 
-document.getElementById("open-checkout-btn").addEventListener("click", () => {
+function renderCheckoutModal() {
     const items = Object.values(cart);
+    if (items.length === 0) {
+        checkoutModal.classList.add("hidden");
+        return;
+    }
+
     checkoutItemsEl.innerHTML = "";
     let subTotal = 0;
 
@@ -183,9 +188,16 @@ document.getElementById("open-checkout-btn").addEventListener("click", () => {
         const itemTotal = item.price * item.qty;
         subTotal += itemTotal;
         checkoutItemsEl.innerHTML += `
-            <div class="checkout-item-row">
-                <span>${item.name} x ${item.qty}</span>
-                <strong>₹${itemTotal}</strong>
+            <div class="checkout-item-row" style="align-items:center;">
+                <div style="flex:1;">
+                    <strong style="font-size:14px;">${item.name}</strong>
+                    <span style="display:block; font-size:12px; color:#64748b;">₹${item.price} x ${item.qty} = ₹${itemTotal}</span>
+                </div>
+                <div class="qty-controls" style="transform:scale(0.85);">
+                    <button type="button" onclick="changeCartFromModal('${item.id}', -1)">-</button>
+                    <span>${item.qty}</span>
+                    <button type="button" onclick="changeCartFromModal('${item.id}', 1)">+</button>
+                </div>
             </div>
         `;
     });
@@ -193,7 +205,19 @@ document.getElementById("open-checkout-btn").addEventListener("click", () => {
     subTotalEl.innerText = `₹${subTotal}`;
     grandTotalEl.innerText = `₹${subTotal + DELIVERY_FEE}`;
     checkoutModal.classList.remove("hidden");
-});
+}
+
+window.changeCartFromModal = (itemId, change) => {
+    if (!cart[itemId]) return;
+    cart[itemId].qty += change;
+    if (cart[itemId].qty <= 0) delete cart[itemId];
+
+    updateFloatingCart();
+    if (currentShop) renderMenuItems(currentShop.menu);
+    renderCheckoutModal();
+};
+
+document.getElementById("open-checkout-btn").addEventListener("click", renderCheckoutModal);
 
 document.getElementById("close-checkout").addEventListener("click", () => {
     checkoutModal.classList.add("hidden");
