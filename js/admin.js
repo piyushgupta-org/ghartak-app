@@ -9,6 +9,7 @@ const orderAlarm = new Audio("ring.mp3");
 orderAlarm.loop = false; // जब तक आप ऑर्डर देखेंगे नहीं, रिंग बजती रहेगी
 
 function playOrderRing() {
+     orderAlarm.currentTime = 0;
     orderAlarm.play().catch(() => {
         console.log("Tap anywhere on the screen once to enable ringtone.");
     });
