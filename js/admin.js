@@ -51,7 +51,7 @@ onSnapshot(collection(db, "orders"), (snapshot) => {
             </div>
             <div class="order-actions">
                 <a href="tel:${order.customerPhone}" class="btn btn-call">📞 Call Customer</a>
-                ${order.gpsLink ? `<a href="${order.gpsLink}" target="_blank" class="btn" style="background:#f59e0b; color:#fff; text-decoration:none;">🗺️ Open Map</a>` : ""}
+                ${order.gpsLink ? `<a href="${order.gpsLink.startsWith('http') ? order.gpsLink : 'https://' + order.gpsLink.replace(/^\/+/, '')}" target="_blank" class="btn" style="background:#f59e0b; color:#fff; text-decoration:none;">🗺️ Open Map</a>` : ""}
                 ${order.status === "Pending" ? `<button class="btn btn-dispatch" data-id="${order.id}">🛵 Out for Delivery</button>` : ""}
                 ${order.status !== "Delivered" ? `<button class="btn btn-deliver" data-id="${order.id}">✅ Mark Delivered</button>` : ""}
             </div>
