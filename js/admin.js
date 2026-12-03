@@ -47,7 +47,9 @@ onSnapshot(collection(db, "orders"), (snapshot) => {
             <div class="items-box">
                 ${itemsHTML}
                 <hr style="margin: 6px 0; border: 0; border-top: 1px dashed #ccc;">
-                <strong>Grand Total (COD): ₹${order.grandTotal}</strong>
+                <strong>Grand Total: ₹${order.grandTotal}</strong> <br>
+<span style="color: #059669; font-weight: bold;">Payment: ${order.paymentInfo || "Cash on Delivery (COD)"}</span>
+
             </div>
             <div class="order-actions">
                 <a href="tel:${order.customerPhone}" class="btn btn-call">📞 Call Customer</a>
