@@ -25,6 +25,30 @@
             </div>
         </div>
 
+        <!-- Add New Shop & Menu Form -->
+<div style="background:#fff; padding:18px; border-radius:12px; margin-bottom:20px; box-shadow:0 2px 8px rgba(0,0,0,0.06);">
+    <h3 style="font-size:16px; margin-bottom:12px; color:#0f172a;">➕ Add New Shop (Live to App)</h3>
+    <form id="add-shop-form" style="display:flex; flex-direction:column; gap:10px;">
+        <input type="text" id="new-shop-name" placeholder="Shop Name (e.g. Verma Chaat Bhandar)" required style="padding:10px; border:1px solid #cbd5e1; border-radius:8px;">
+        
+        <div style="display:flex; gap:10px;">
+            <select id="new-shop-cat" style="flex:1; padding:10px; border:1px solid #cbd5e1; border-radius:8px;">
+                <option value="Sweets & Snacks">🍔 Sweets & Snacks</option>
+                <option value="Lunch & Dinner">🍛 Lunch & Dinner</option>
+                <option value="Daily Essentials & Grocery">🛒 Grocery</option>
+            </select>
+            <input type="text" id="new-shop-time" placeholder="Time (e.g. 20 mins)" value="20-25 mins" required style="width:140px; padding:10px; border:1px solid #cbd5e1; border-radius:8px;">
+        </div>
+
+        <input type="text" id="new-shop-img" placeholder="Photo Path (e.g. images/shop1.jpg)" value="images/shop1.jpg" required style="padding:10px; border:1px solid #cbd5e1; border-radius:8px;">
+
+        <textarea id="new-shop-menu" rows="4" placeholder="Enter Menu Items (One per line as: Item Name - Price)&#10;Example:&#10;Samosa 2 Pcs - 30&#10;Paneer Tikka - 120&#10;Cold Drink - 40" required style="padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-family:inherit;"></textarea>
+
+        <button type="submit" class="btn btn-deliver" style="padding:12px; font-size:14px;">🚀 Save & Publish Shop</button>
+    </form>
+</div>
+
+
         <div id="admin-orders-list" class="orders-grid">
             <p>Connecting to database...</p>
         </div>
