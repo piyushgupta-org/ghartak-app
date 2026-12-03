@@ -6,7 +6,7 @@ const pendingOrdersEl = document.getElementById("pending-orders-count");
 
 let previousOrderCount = null;
 const orderAlarm = new Audio("ring.mp3");
-orderAlarm.loop = true; // जब तक आप ऑर्डर देखेंगे नहीं, रिंग बजती रहेगी
+orderAlarm.loop = false; // जब तक आप ऑर्डर देखेंगे नहीं, रिंग बजती रहेगी
 
 function playOrderRing() {
     orderAlarm.play().catch(() => {
