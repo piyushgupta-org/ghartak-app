@@ -1,11 +1,11 @@
 const shopsData = [
     {
         id: "shop_1",
-        name: "Gupta Ji Sweets & Chaat",
+        name: "Lakshman Vyapari General Store",
         category: "Sweets & Snacks",
         rating: "4.5",
         deliveryTime: "20-25 mins",
-        image: "https://unsplash.com",
+        image: "images/lakshmanvyapari.png",
         menu: [
             { id: "m1", name: "Samosa (2 Pcs) with Chutney", price: 30 },
             { id: "m2", name: "Aloo Tikki Chaat", price: 50 },
@@ -15,11 +15,11 @@ const shopsData = [
     },
     {
         id: "shop_2",
-        name: "Sharma Family Restaurant",
+        name: "The Classic Sweets & Restaurant",
         category: "Lunch & Dinner",
         rating: "4.3",
         deliveryTime: "30-35 mins",
-        image: "https://unsplash.com",
+        image: "images/classic.jpg",
         menu: [
             { id: "m5", name: "Paneer Butter Masala (Half)", price: 140 },
             { id: "m6", name: "Dal Tadka", price: 110 },

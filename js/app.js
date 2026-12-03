@@ -1,4 +1,5 @@
-import { db, collection, addDoc } from "./firebase-config.js";
+import { db, collection, addDoc, onSnapshot } from "./firebase-config.js";
+
 
 let cart = {};
 let currentShop = null;
@@ -213,11 +214,18 @@ document.getElementById("order-form").addEventListener("submit", async (e) => {
         deliveryFee: DELIVERY_FEE,
         grandTotal: subTotal + DELIVERY_FEE,
         status: "Pending",
+        gpsLink: document.getElementById("cust-gps-link").value,
         timestamp: Date.now()
     };
 
     try {
         await addDoc(collection(db, "orders"), orderData);
+        localStorage.setItem("ghartak_profile", JSON.stringify({
+    name: orderData.customerName,
+    phone: orderData.customerPhone,
+    address: orderData.customerAddress
+}));
+
         alert("🎉 Order Placed Successfully!");
         
         cart = {};
@@ -233,5 +241,79 @@ document.getElementById("order-form").addEventListener("submit", async (e) => {
         submitBtn.innerText = "Place Order (Cash on Delivery)";
     }
 });
+
+const ordersModal = document.getElementById("orders-modal");
+const trackPhoneInput = document.getElementById("track-phone-input");
+const customerOrdersList = document.getElementById("customer-orders-list");
+
+document.getElementById("my-orders-btn").onclick = () => {
+    ordersModal.classList.remove("hidden");
+    const saved = localStorage.getItem("ghartak_user_phone");
+    if (saved) { trackPhoneInput.value = saved; loadUserOrders(saved); }
+};
+
+document.getElementById("close-orders-modal").onclick = () => ordersModal.classList.add("hidden");
+
+document.getElementById("search-orders-btn").onclick = () => {
+    const phone = trackPhoneInput.value.trim();
+    if (phone.length === 10) { localStorage.setItem("ghartak_user_phone", phone); loadUserOrders(phone); }
+    else alert("Enter valid 10-digit number");
+};
+
+function loadUserOrders(phone) {
+    customerOrdersList.innerHTML = "<p>Loading...</p>";
+    onSnapshot(collection(db, "orders"), (snap) => {
+        let list = [];
+        snap.forEach(d => { if (d.data().customerPhone === phone) list.push({ id: d.id, ...d.data() }); });
+        if (list.length === 0) { customerOrdersList.innerHTML = "<p>No orders found.</p>"; return; }
+        list.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        customerOrdersList.innerHTML = list.map(o => `
+            <div class="cust-order-card">
+                <div class="cust-order-top">
+                    <strong>#${o.id.slice(0, 6).toUpperCase()}</strong>
+                    <span class="live-status-pill ${o.status === 'Delivered' ? 'delivered' : ''}">${o.status}</span>
+                </div>
+                <p style="font-size:13px;">${o.items.map(i => i.name + ' x' + i.qty).join(', ')}</p>
+                <strong>Total: ₹${o.grandTotal}</strong>
+            </div>
+        `).join("");
+    });
+}
+
+// 1. Auto-Fill Saved Customer Details (Smart Login)
+window.addEventListener("DOMContentLoaded", () => {
+    const savedProfile = JSON.parse(localStorage.getItem("ghartak_profile") || "null");
+    if (savedProfile) {
+        document.getElementById("cust-name").value = savedProfile.name || "";
+        document.getElementById("cust-phone").value = savedProfile.phone || "";
+        document.getElementById("cust-address").value = savedProfile.address || "";
+    }
+});
+
+// 2. Capture Live GPS Location (₹0 Google Maps Link)
+const gpsBtn = document.getElementById("get-gps-btn");
+const gpsInput = document.getElementById("cust-gps-link");
+
+gpsBtn.addEventListener("click", () => {
+    if (!navigator.geolocation) {
+        alert("GPS is not supported on your browser.");
+        return;
+    }
+    gpsBtn.innerText = "⏳ Fetching your exact location...";
+    navigator.geolocation.getCurrentPosition(
+        (pos) => {
+            const lat = pos.coords.latitude;
+            const lng = pos.coords.longitude;
+            gpsInput.value = `https://google.com{lat},${lng}`;
+            gpsBtn.innerText = "✅ GPS Location Attached!";
+            gpsBtn.style.background = "#dcfce7";
+        },
+        () => {
+            gpsBtn.innerText = "❌ Location denied. Please type address clearly.";
+        }
+    );
+});
+
+
 
 renderShops(shopsData);
