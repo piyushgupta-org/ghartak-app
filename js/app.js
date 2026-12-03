@@ -214,6 +214,7 @@ document.getElementById("order-form").addEventListener("submit", async (e) => {
         deliveryFee: DELIVERY_FEE,
         grandTotal: subTotal + DELIVERY_FEE,
         status: "Pending",
+        paymentInfo: paymentSelect.value === "UPI Online" ? "UPI Online (Check PhonePe/GPay)" : "Cash on Delivery (COD)",
         gpsLink: document.getElementById("cust-gps-link").value,
         timestamp: Date.now()
     };
@@ -312,6 +313,22 @@ gpsBtn.addEventListener("click", () => {
         }
     );
 });
+
+const paymentSelect = document.getElementById("payment-method");
+const upiBox = document.getElementById("upi-payment-box");
+const upiPayLink = document.getElementById("upi-pay-link");
+
+paymentSelect.addEventListener("change", () => {
+    if (paymentSelect.value === "UPI Online") {
+        upiBox.classList.remove("hidden");
+        const amount = grandTotalEl.innerText.replace("₹", "");
+        const upiId = "piyushgaurav891@oksbi"; // यहाँ अपनी असली UPI ID डालें
+        upiPayLink.href = `upi://pay?pa=${upiId}&pn=GharTak&am=${amount}&cu=INR`;
+    } else {
+        upiBox.classList.add("hidden");
+    }
+});
+
 
 
 
