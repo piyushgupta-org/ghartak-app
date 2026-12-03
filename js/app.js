@@ -301,16 +301,12 @@ gpsBtn.addEventListener("click", () => {
     }
     gpsBtn.innerText = "⏳ Fetching your exact location...";
     navigator.geolocation.getCurrentPosition(
-        (pos) => {
-            const lat = pos.coords.latitude;
-            const lng = pos.coords.longitude;
-        
-            const mapBase = "www.google" + ".com/maps?q=";
-            gpsInput.value = "https://" + mapBase + lat + "," + lng;
+       (pos) => {
+    gpsInput.value = pos.coords.latitude + "," + pos.coords.longitude;
+    gpsBtn.innerText = "✅ GPS Location Attached!";
+    gpsBtn.style.background = "#dcfce7";
+},
 
-            gpsBtn.innerText = "✅ GPS Location Attached!";
-            gpsBtn.style.background = "#dcfce7";
-        },
         () => {
             gpsBtn.innerText = "❌ Location denied. Please type address clearly.";
         }
