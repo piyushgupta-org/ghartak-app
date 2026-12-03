@@ -304,7 +304,10 @@ gpsBtn.addEventListener("click", () => {
         (pos) => {
             const lat = pos.coords.latitude;
             const lng = pos.coords.longitude;
-            gpsInput.value = `https://google.com{lat},${lng}`;
+        
+            const mapBase = "www.google" + ".com/maps?q=";
+            gpsInput.value = "https://" + mapBase + lat + "," + lng;
+
             gpsBtn.innerText = "✅ GPS Location Attached!";
             gpsBtn.style.background = "#dcfce7";
         },
