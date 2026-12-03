@@ -3,28 +3,17 @@ import { db, collection, onSnapshot, doc, updateDoc } from "./firebase-config.js
 const ordersListEl = document.getElementById("admin-orders-list");
 const totalOrdersEl = document.getElementById("total-orders-count");
 const pendingOrdersEl = document.getElementById("pending-orders-count");
-let previousOrderCount = null;
 
-// नया ऑर्डर आने पर तेज़ घंटी (Ring) बजाने का फ़ंक्शन
+let previousOrderCount = null;
+const orderAlarm = new Audio("ring.mp3");
+orderAlarm.loop = true; // जब तक आप ऑर्डर देखेंगे नहीं, रिंग बजती रहेगी
+
 function playOrderRing() {
-    try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const notes = new Array(880, 1100, 880, 1320); // तेज़ अलार्म टोन
-        notes.forEach((freq, i) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = "triangle";
-            osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.25);
-            gain.gain.setValueAtTime(0.5, ctx.currentTime + i * 0.25);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(ctx.currentTime + i * 0.25);
-            osc.stop(ctx.currentTime + i * 0.25 + 0.22);
-        });
-    } catch (e) {
-        console.log("Audio blocked until screen tap");
-    }
+    orderAlarm.play().catch(() => {
+        console.log("Tap anywhere on the screen once to enable ringtone.");
+    });
 }
+
 
 
 
