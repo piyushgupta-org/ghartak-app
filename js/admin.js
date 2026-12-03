@@ -51,7 +51,7 @@ onSnapshot(collection(db, "orders"), (snapshot) => {
             </div>
             <div class="order-actions">
                 <a href="tel:${order.customerPhone}" class="btn btn-call">📞 Call Customer</a>
-                ${order.gpsLink ? `<button class="btn" style="background:#f59e0b; color:#fff;" onclick="window.open('https://' + 'maps.google' + '.com/?q=${order.gpsLink}', '_blank')">🗺️ Open Map</button>` : ""}
+               ${order.gpsLink ? `<a href="#" data-coords="${order.gpsLink}" class="btn map-link-btn" target="_blank" style="background:#f59e0b; color:#fff; text-decoration:none;">🗺️ Open Map</a>` : ""}
 
                 ${order.status === "Pending" ? `<button class="btn btn-dispatch" data-id="${order.id}">🛵 Out for Delivery</button>` : ""}
                 ${order.status !== "Delivered" ? `<button class="btn btn-deliver" data-id="${order.id}">✅ Mark Delivered</button>` : ""}
@@ -76,6 +76,11 @@ onSnapshot(collection(db, "orders"), (snapshot) => {
             const id = e.target.getAttribute("data-id");
             await updateDoc(doc(db, "orders", id), { status: "Delivered" });
         });
+        document.querySelectorAll(".map-link-btn").forEach(link => {
+    const coords = link.getAttribute("data-coords");
+    link.href = "https://" + "www." + "google." + "com/maps?q=" + coords;
+});
+
     });
 }, (error) => {
     ordersListEl.innerHTML = `<p style="color:red;">Database Error: ${error.message}</p>`;
