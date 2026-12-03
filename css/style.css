@@ -527,3 +527,10 @@ body {
     width: 100%;
     padding: 14px;
 }
+.track-search-box { display: flex; gap: 8px; }
+.track-search-box input { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 8px; }
+.cust-order-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+.cust-order-top { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 13px; }
+.live-status-pill { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; background: #fef3c7; color: #b45309; }
+.live-status-pill.delivered { background: #dcfce7; color: #15803d; }
+
