@@ -370,6 +370,4 @@ onSnapshot(collection(db, "shops"), (snapshot) => {
 
 
 
-
-
 renderShops(shopsData);

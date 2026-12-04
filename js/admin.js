@@ -98,12 +98,14 @@ function renderFilteredOrders() {
                 <strong>Grand Total: ₹${order.grandTotal}</strong> <br>
                 <span style="color: #059669; font-weight: bold;">Payment: ${order.paymentInfo || "COD"}</span>
             </div>
-            <div class="order-actions">
+                       <div class="order-actions">
                 <a href="tel:${order.customerPhone}" class="btn btn-call">📞 Call</a>
                 ${order.gpsLink ? `<a href="#" data-coords="${order.gpsLink}" class="btn map-link-btn" target="_blank" style="background:#f59e0b; color:#fff; text-decoration:none;">🗺️ Map</a>` : ""}
+                <button onclick="showPaymentQR('${order.grandTotal}', '${order.id}')" class="btn" style="background:#007bff; color:#fff; border:none; cursor:pointer;">📱 Show QR</button>
                 ${order.status === "Pending" ? `<button class="btn btn-dispatch" data-id="${order.id}">🛵 Dispatch</button>` : ""}
                 ${order.status !== "Delivered" ? `<button class="btn btn-deliver" data-id="${order.id}">✅ Deliver</button>` : ""}
             </div>
+
         `;
         ordersListEl.appendChild(card);
     });
@@ -111,6 +113,7 @@ function renderFilteredOrders() {
     document.querySelectorAll(".map-link-btn").forEach(link => {
         link.href = "https://" + "www." + "google." + "com/maps?q=" + link.getAttribute("data-coords");
     });
+
 
     document.querySelectorAll(".btn-dispatch").forEach(btn => {
         btn.onclick = (e) => updateDoc(doc(db, "orders", e.target.getAttribute("data-id")), { status: "Out for Delivery" });
@@ -233,4 +236,23 @@ window.removeShop = async (shopId) => {
     if (confirm("Delete this shop?")) {
         await deleteDoc(doc(db, "shops", shopId));
     }
+};
+// Dynamic QR Code दिखाने का फंक्शन
+window.showPaymentQR = function(amount, orderId) {
+  const adminUpiId = "piyushgaurav891@oksbi"; // यहाँ अपनी असली UPI ID डालें
+  const payeeName = "GharTak Delivery";
+  
+  const upiUrl = `upi://pay?pa=${adminUpiId}&pn=${encodeURIComponent(payeeName)}&am=${amount}&cu=INR&tn=Order_${orderId}`;
+  
+  document.getElementById("qrAmountText").innerText = `Amount: ₹${amount}`;
+  const qrContainer = document.getElementById("qrcode");
+  qrContainer.innerHTML = ""; // पुराना QR साफ़ करें
+  
+  new QRCode(qrContainer, {
+    text: upiUrl,
+    width: 200,
+    height: 200
+  });
+  
+  document.getElementById("qrModal").style.display = "flex";
 };
