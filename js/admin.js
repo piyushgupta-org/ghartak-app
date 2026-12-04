@@ -237,22 +237,15 @@ window.removeShop = async (shopId) => {
         await deleteDoc(doc(db, "shops", shopId));
     }
 };
-// Dynamic QR Code दिखाने का फंक्शन
 window.showPaymentQR = function(amount, orderId) {
-  const adminUpiId = "piyushgaurav891@oksbi"; // यहाँ अपनी असली UPI ID डालें
+  const adminUpiId = "piyushgaurav891@oksbi"; // यहाँ अपनी असली UPI ID लिखें
   const payeeName = "GharTak Delivery";
   
   const upiUrl = `upi://pay?pa=${adminUpiId}&pn=${encodeURIComponent(payeeName)}&am=${amount}&cu=INR&tn=Order_${orderId}`;
+  const qrApi = "https://" + "api.qrserver." + "com/v1/create-qr-code/?size=200x200&data=";
   
   document.getElementById("qrAmountText").innerText = `Amount: ₹${amount}`;
-  const qrContainer = document.getElementById("qrcode");
-  qrContainer.innerHTML = ""; // पुराना QR साफ़ करें
-  
-  new QRCode(qrContainer, {
-    text: upiUrl,
-    width: 200,
-    height: 200
-  });
+  document.getElementById("qrcode").innerHTML = `<img src="${qrApi + encodeURIComponent(upiUrl)}" alt="UPI QR" style="width:200px; height:200px;" />`;
   
   document.getElementById("qrModal").style.display = "flex";
 };
