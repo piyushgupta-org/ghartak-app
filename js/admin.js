@@ -85,7 +85,8 @@ function renderFilteredOrders() {
                     <strong>Order #${order.id.slice(0, 6).toUpperCase()}</strong>
                     <span style="display:block; font-size:12px; color:#475569;">🕒 ${dateStr}, ${timeStr}</span>
                 </div>
-                <span class="status-badge">${order.status}</span>
+                <span class="status-badge">${order.status} ${order.riderName ? `(${order.riderName} 🛵)` : ""}</span>
+
             </div>
             <div class="customer-info">
                 <strong>Customer:</strong> ${order.customerName} <br>
@@ -249,3 +250,41 @@ window.showPaymentQR = function(amount, orderId) {
   
   document.getElementById("qrModal").style.display = "flex";
 };
+
+
+// --- Riders Approval & Management Logic ---
+window.updateRiderStatus = async function(id, newStatus) {
+  await updateDoc(doc(db, "riders", id), { status: newStatus });
+};
+
+window.deleteRider = async function(id) {
+  if (confirm("Are you sure you want to delete this rider?")) {
+    await deleteDoc(doc(db, "riders", id));
+  }
+};
+
+onSnapshot(collection(db, "riders"), (snapshot) => {
+  const listEl = document.getElementById("ridersList");
+  if (!listEl) return;
+  listEl.innerHTML = "";
+
+  snapshot.forEach((docSnap) => {
+    const r = docSnap.data();
+    const isApproved = r.status === "Approved";
+    const statusColor = isApproved ? "#10b981" : "#f59e0b";
+
+    listEl.innerHTML += `
+      <div style="background:#fff; padding:15px; border-radius:8px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; max-width:450px; box-shadow:0 1px 4px rgba(0,0,0,0.1);">
+        <div>
+          <strong>🛵 ${r.name}</strong> <span style="color:${statusColor}; font-size:12px; font-weight:bold;">(${r.status || "Pending"})</span><br>
+          <small style="color:#555;">📞 ${r.phone}</small>
+        </div>
+        <div>
+          ${!isApproved ? `<button onclick="updateRiderStatus('${docSnap.id}', 'Approved')" style="background:#10b981; color:#fff; border:none; padding:6px 10px; border-radius:5px; cursor:pointer; margin-right:5px;">✅ Approve</button>` : `<button onclick="updateRiderStatus('${docSnap.id}', 'Pending')" style="background:#f59e0b; color:#fff; border:none; padding:6px 10px; border-radius:5px; cursor:pointer; margin-right:5px;">⏸️ Suspend</button>`}
+          <button onclick="deleteRider('${docSnap.id}')" style="background:#ef4444; color:#fff; border:none; padding:6px 10px; border-radius:5px; cursor:pointer;">🗑️ Delete</button>
+        </div>
+      </div>`;
+  });
+
+  if (listEl.innerHTML === "") listEl.innerHTML = "<p style='color:#666;'>No riders registered yet.</p>";
+});

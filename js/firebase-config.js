@@ -18,4 +18,5 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 export const db = firestoreModule.getFirestore(app);
-export const { collection, addDoc, onSnapshot, doc, updateDoc, setDoc, deleteDoc } = firestoreModule;
+export const { collection, addDoc, onSnapshot, doc, updateDoc, setDoc, deleteDoc, query, where, getDocs } = firestoreModule;
+
