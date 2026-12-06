@@ -34,6 +34,9 @@
             <button class="nav-item active" onclick="switchAdminTab('orders-tab', this)">📦 Live Orders</button>
             <button class="nav-item" onclick="switchAdminTab('add-shop-tab', this)">➕ Add New Shop</button>
             <button class="nav-item" onclick="switchAdminTab('manage-shops-tab', this)">🏪 Manage Shops</button>
+            <button class="nav-item" onclick="switchAdminTab('riders-tab', this)">🛵 Manage Riders</button>
+
+
         </aside>
 
         <!-- Main Content Area -->
@@ -100,6 +103,15 @@
                     </div>
                 </div>
             </div>
+
+    <!-- Manage Riders Section -->
+<div id="riders-tab" class="tab-section" style="padding: 20px;">
+  <h2>🛵 Rider Partner Requests & List</h2>
+  <p style="color:#666; font-size:14px;">Approve new riders so they can login and accept delivery orders.</p>
+  <div id="ridersList">Loading riders...</div>
+</div>
+
+
 
         </main>
     </div>

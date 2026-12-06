@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GharTak - Rider Partner App</title>
+  <style>
+    body { font-family: sans-serif; background: #f3f4f6; margin: 0; padding: 15px; }
+    .header { background: #111827; color: #fff; padding: 15px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+    .card { background: #fff; padding: 15px; border-radius: 10px; margin-bottom: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.08); }
+    .btn { padding: 10px 14px; border: none; border-radius: 6px; color: #fff; font-weight: bold; cursor: pointer; text-decoration: none; display: inline-block; margin-top: 8px; margin-right: 5px; font-size: 14px; }
+    .login-box { max-width: 350px; margin: 40px auto; background: #fff; padding: 25px; border-radius: 12px; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    input { width: 92%; padding: 12px; margin: 8px 0; border: 1px solid #ccc; border-radius: 6px; font-size: 15px; }
+  </style>
+</head>
+<body>
+
+  <div id="loginScreen" class="login-box">
+    <h2>🛵 GharTak Rider Partner</h2>
+    
+    <div id="loginFormBox">
+      <p style="color:#666; font-size:14px;">Login with your mobile number and password</p>
+      <input type="tel" id="loginPhone" placeholder="Mobile Number (10 Digits)">
+      <input type="password" id="loginPass" placeholder="Password">
+      <button onclick="riderLogin()" class="btn" style="background:#10b981; width:100%;">Login 🚀</button>
+      <p style="font-size:13px; margin-top:15px;">Don't have an account? <a href="#" onclick="toggleAuthForm('signup')" style="color:#2563eb; font-weight:bold;">Register Now</a></p>
+    </div>
+
+    <div id="signupFormBox" style="display:none;">
+      <p style="color:#666; font-size:14px;">Create a new Rider account</p>
+      <input type="text" id="regName" placeholder="Full Name">
+      <input type="tel" id="regPhone" placeholder="Mobile Number (10 Digits)">
+      <input type="password" id="regPass" placeholder="Create Password">
+      <button onclick="riderSignup()" class="btn" style="background:#2563eb; width:100%;">Create Account ✅</button>
+      <p style="font-size:13px; margin-top:15px;">Already registered? <a href="#" onclick="toggleAuthForm('login')" style="color:#10b981; font-weight:bold;">Login Here</a></p>
+    </div>
+  </div>
+
+  <div id="riderDashboard" style="display:none; max-width:500px; margin:auto;">
+    <div class="header">
+      <div><strong id="welcomeRiderName">Rider</strong> <br><small style="color:#10b981;">● Verified Partner</small></div>
+      <button onclick="riderLogout()" style="background:#ef4444; color:#fff; border:none; padding:6px 12px; border-radius:5px; cursor:pointer;">Logout</button>
+    </div>
+
+    <div class="card" style="background:#ecfdf5; border:1px solid #10b981; display:flex; justify-content:space-around; text-align:center;">
+      <div><small style="color:#065f46;">My Deliveries</small><br><strong id="myDeliveredCount" style="font-size:18px; color:#047857;">0</strong></div>
+      <div><small style="color:#065f46;">Total Collection</small><br><strong id="myTotalCollection" style="font-size:18px; color:#047857;">₹0</strong></div>
+    </div>
+
+    <h3 style="color:#333;">📦 Live Delivery Orders</h3>
+    <div id="riderOrdersList">Loading orders...</div>
+  </div>
+
+  <div id="qrModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.75); z-index:9999; justify-content:center; align-items:center;">
+    <div style="background:#fff; padding:25px; border-radius:12px; text-align:center; max-width:300px; width:90%;">
+      <h3 style="margin-top:0;">Scan & Pay (GharTak)</h3>
+      <p id="qrAmountText" style="font-size:18px; font-weight:bold; color:#e63946;"></p>
+      <div id="qrcode" style="display:flex; justify-content:center; margin:15px 0;"></div>
+      <button onclick="document.getElementById('qrModal').style.display='none'" class="btn" style="background:#333; width:100%;">Close</button>
+    </div>
+  </div>
+
+  <script type="module" src="js/delivery.js"></script>
+</body>
+</html>
