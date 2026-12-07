@@ -240,7 +240,7 @@ window.removeShop = async (shopId) => {
 };
 window.showPaymentQR = function(amount, orderId) {
   const adminUpiId = "piyushgaurav891@oksbi"; // यहाँ अपनी असली UPI ID लिखें
-  const payeeName = "GharTak Delivery";
+  const payeeName = "GoNeed Delivery";
   
   const upiUrl = `upi://pay?pa=${adminUpiId}&pn=${encodeURIComponent(payeeName)}&am=${amount}&cu=INR&tn=Order_${orderId}`;
   const qrApi = "https://" + "api.qrserver." + "com/v1/create-qr-code/?size=200x200&data=";

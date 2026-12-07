@@ -256,7 +256,7 @@ document.getElementById("order-form").addEventListener("submit", async (e) => {
 
     try {
         await addDoc(collection(db, "orders"), orderData);
-        localStorage.setItem("ghartak_profile", JSON.stringify({
+        localStorage.setItem("GoNeed_profile", JSON.stringify({
             name: orderData.customerName,
             phone: orderData.customerPhone,
             address: orderData.customerAddress
@@ -283,7 +283,7 @@ const customerOrdersList = document.getElementById("customer-orders-list");
 
 document.getElementById("my-orders-btn").onclick = () => {
     ordersModal.classList.remove("hidden");
-    const saved = localStorage.getItem("ghartak_user_phone");
+    const saved = localStorage.getItem("GoNeed_user_phone");
     if (saved) { trackPhoneInput.value = saved; loadUserOrders(saved); }
 };
 
@@ -291,7 +291,7 @@ document.getElementById("close-orders-modal").onclick = () => ordersModal.classL
 
 document.getElementById("search-orders-btn").onclick = () => {
     const phone = trackPhoneInput.value.trim();
-    if (phone.length === 10) { localStorage.setItem("ghartak_user_phone", phone); loadUserOrders(phone); }
+    if (phone.length === 10) { localStorage.setItem("GoNeed_user_phone", phone); loadUserOrders(phone); }
     else alert("Enter valid 10-digit number");
 };
 
@@ -316,7 +316,7 @@ function loadUserOrders(phone) {
 }
 
 window.addEventListener("DOMContentLoaded", () => {
-    const savedProfile = JSON.parse(localStorage.getItem("ghartak_profile") || "null");
+    const savedProfile = JSON.parse(localStorage.getItem("GoNeed_profile") || "null");
     if (savedProfile) {
         document.getElementById("cust-name").value = savedProfile.name || "";
         document.getElementById("cust-phone").value = savedProfile.phone || "";
@@ -355,7 +355,7 @@ paymentSelect.addEventListener("change", () => {
         upiBox.classList.remove("hidden");
         const amount = grandTotalEl.innerText.replace("₹", "");
         const upiId = "piyushgaurav891@oksbi";
-        upiPayLink.href = `upi://pay?pa=${upiId}&pn=GharTak&am=${amount}&cu=INR`;
+        upiPayLink.href = `upi://pay?pa=${upiId}&pn=GoNeed&am=${amount}&cu=INR`;
     } else {
         upiBox.classList.add("hidden");
     }

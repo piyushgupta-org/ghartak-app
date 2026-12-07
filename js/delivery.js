@@ -1,6 +1,6 @@
 import { db, collection, addDoc, query, where, getDocs, onSnapshot, doc, updateDoc } from "./firebase-config.js";
 
-let currentRider = JSON.parse(localStorage.getItem("ghartak_rider")) || null;
+let currentRider = JSON.parse(localStorage.getItem("GoNeed_rider")) || null;
 
 if (currentRider) {
   showDashboard();
@@ -57,12 +57,12 @@ window.riderLogin = async function() {
   }
 
   currentRider = { id: riderDoc.id, name: riderData.name, phone: riderData.phone };
-  localStorage.setItem("ghartak_rider", JSON.stringify(currentRider));
+  localStorage.setItem("GoNeed_rider", JSON.stringify(currentRider));
   showDashboard();
 };
 
 window.riderLogout = function() {
-  localStorage.removeItem("ghartak_rider");
+  localStorage.removeItem("GoNeed_rider");
   location.reload();
 };
 
@@ -166,7 +166,7 @@ window.deliverOrder = async function(id) {
 
 window.showQR = function(amount, orderId) {
   const adminUpiId = "piyushgaurav891@oksbi"; // Put your actual Admin UPI ID here
-  const upiUrl = `upi://pay?pa=${adminUpiId}&pn=GharTak&am=${amount}&cu=INR&tn=Order_${orderId}`;
+  const upiUrl = `upi://pay?pa=${adminUpiId}&pn=GoNeed&am=${amount}&cu=INR&tn=Order_${orderId}`;
   const qrApi = "https://" + "api.qrserver." + "com/v1/create-qr-code/?size=200x200&data=";
   document.getElementById("qrAmountText").innerText = `Amount: ₹${amount}`;
   document.getElementById("qrcode").innerHTML = `<img src="${qrApi + encodeURIComponent(upiUrl)}" style="width:200px; height:200px;" />`;
