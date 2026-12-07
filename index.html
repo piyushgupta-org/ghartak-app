@@ -35,15 +35,41 @@
     <!-- 2. मुख्य होम व्यू -->
     <main id="shops-view" class="container">
         
-        <!-- प्रोमो बैनर -->
-        <div class="promo-banner">
-            <div class="promo-text">
-                <span class="promo-tag">LOCAL SPECIAL</span>
-                <h2>Craving Something Delicious?</h2>
-                <p>Order from your city's most famous shops at your doorstep.</p>
+                <!-- Premium Auto-Sliding & Swipe Banner Carousel -->
+        <div class="banner-carousel">
+            <div class="banner-track" id="banner-track">
+                <div class="banner-slide slide-emerald">
+                    <div class="promo-text">
+                        <span class="promo-tag">LOCAL SPECIAL</span>
+                        <h2>Craving Something Delicious?</h2>
+                        <p>Order from Nigohan's famous shops in 20 mins.</p>
+                    </div>
+                    <div class="promo-emoji">🛵💨</div>
+                </div>
+                <div class="banner-slide slide-forest">
+                    <div class="promo-text">
+                        <span class="promo-tag">FREE DELIVERY</span>
+                        <h2>Zero Delivery Fee!</h2>
+                        <p>Enjoy FREE doorstep delivery on orders ₹199 & above.</p>
+                    </div>
+                    <div class="promo-emoji">🎁🛒</div>
+                </div>
+                <div class="banner-slide slide-teal">
+                    <div class="promo-text">
+                        <span class="promo-tag">INSTANT UPI OFFER</span>
+                        <h2>Flat ₹5 Instant OFF</h2>
+                        <p>Pay online via GPay, PhonePe, or Paytm.</p>
+                    </div>
+                    <div class="promo-emoji">⚡💸</div>
+                </div>
             </div>
-            <div class="promo-emoji">🛵💨</div>
+            <div class="banner-dots" id="banner-dots">
+                <span class="b-dot active" data-index="0"></span>
+                <span class="b-dot" data-index="1"></span>
+                <span class="b-dot" data-index="2"></span>
+            </div>
         </div>
+
 
         <!-- कैटेगरी फ़िल्टर बटन -->
         <div class="category-pills" id="category-filters">
