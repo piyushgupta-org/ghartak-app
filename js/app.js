@@ -1,9 +1,7 @@
 import { db, collection, addDoc, onSnapshot } from "./firebase-config.js";
 
-
 let cart = {};
 let currentShop = null;
-const DELIVERY_FEE = 20;
 
 const shopsView = document.getElementById("shops-view");
 const menuView = document.getElementById("menu-view");
@@ -49,7 +47,6 @@ function renderShops(shops) {
     });
 }
 
-// कैटेगरी फ़िल्टर बटन्स का लॉजिक
 document.querySelectorAll(".pill").forEach(btn => {
     btn.addEventListener("click", () => {
         document.querySelectorAll(".pill").forEach(b => b.classList.remove("active"));
@@ -59,7 +56,7 @@ document.querySelectorAll(".pill").forEach(btn => {
         if (category === "All") {
             renderShops(allShops);
         } else {
-            const filtered = shopsData.filter(shop => shop.category === category);
+            const filtered = allShops.filter(shop => shop.category === category);
             renderShops(filtered);
         }
     });
@@ -95,7 +92,6 @@ function renderMenuItems(menu) {
         renderButtonControls(item, qty);
     });
 }
-
 function renderButtonControls(item, qty) {
     const container = document.getElementById(`btn-container-${item.id}`);
     if (!container) return;
@@ -162,9 +158,6 @@ document.getElementById("back-to-shops").addEventListener("click", () => {
     shopsView.classList.remove("hidden");
 });
 
-
-//search vala part
-
 searchInput.addEventListener("input", (e) => {
     const query = e.target.value.toLowerCase();
     const filtered = allShops.filter(shop => 
@@ -173,6 +166,14 @@ searchInput.addEventListener("input", (e) => {
     );
     renderShops(filtered);
 });
+
+function calculateBill(subTotal) {
+    const deliveryCharge = subTotal >= 199 ? 0 : 15;
+    const isUpi = document.getElementById("payment-method")?.value === "UPI Online";
+    const onlineDiscount = isUpi ? 5 : 0;
+    const finalTotal = Math.max(0, subTotal + deliveryCharge - onlineDiscount);
+    return { deliveryCharge, onlineDiscount, finalTotal };
+}
 
 function renderCheckoutModal() {
     const items = Object.values(cart);
@@ -188,9 +189,10 @@ function renderCheckoutModal() {
         const itemTotal = item.price * item.qty;
         subTotal += itemTotal;
         checkoutItemsEl.innerHTML += `
-            <div class="checkout-item-row" style="align-items:center;">
+            <div class="checkout-item-row" style="align-items:center; border-bottom:1px solid #f1f5f9; padding:8px 0;">
                 <div style="flex:1;">
                     <strong style="font-size:14px;">${item.name}</strong>
+                    <span style="display:block; font-size:11px; color:#0284c7; font-weight:600;">🏪 ${item.shopName || "Local Shop"}</span>
                     <span style="display:block; font-size:12px; color:#64748b;">₹${item.price} x ${item.qty} = ₹${itemTotal}</span>
                 </div>
                 <div class="qty-controls" style="transform:scale(0.85);">
@@ -202,11 +204,18 @@ function renderCheckoutModal() {
         `;
     });
 
-    subTotalEl.innerText = `₹${subTotal}`;
-    grandTotalEl.innerText = `₹${subTotal + DELIVERY_FEE}`;
+    const { deliveryCharge, onlineDiscount, finalTotal } = calculateBill(subTotal);
+
+    subTotalEl.innerHTML = `
+        <div style="font-size:13px; color:#475569; line-height:1.8;">
+            <div style="display:flex; justify-content:space-between;"><span>Item Total:</span> <span>₹${subTotal}</span></div>
+            <div style="display:flex; justify-content:space-between;"><span>Delivery Fee ${subTotal >= 199 ? "(Free above ₹199)" : ""}:</span> <span style="color:${deliveryCharge === 0 ? '#10b981' : '#334155'};">${deliveryCharge === 0 ? "FREE" : "₹" + deliveryCharge}</span></div>
+            ${onlineDiscount > 0 ? `<div style="display:flex; justify-content:space-between; color:#10b981; font-weight:bold;"><span>Online UPI Discount:</span> <span>-₹${onlineDiscount}</span></div>` : `<div style="font-size:11px; color:#0284c7;">💡 Select UPI Online to get flat ₹5 OFF!</div>`}
+        </div>
+    `;
+    grandTotalEl.innerText = `₹${finalTotal}`;
     checkoutModal.classList.remove("hidden");
 }
-
 window.changeCartFromModal = (itemId, change) => {
     if (!cart[itemId]) return;
     cart[itemId].qty += change;
@@ -218,10 +227,7 @@ window.changeCartFromModal = (itemId, change) => {
 };
 
 document.getElementById("open-checkout-btn").addEventListener("click", renderCheckoutModal);
-
-document.getElementById("close-checkout").addEventListener("click", () => {
-    checkoutModal.classList.add("hidden");
-});
+document.getElementById("close-checkout").addEventListener("click", () => checkoutModal.classList.add("hidden"));
 
 document.getElementById("order-form").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -231,6 +237,7 @@ document.getElementById("order-form").addEventListener("submit", async (e) => {
 
     const items = Object.values(cart);
     const subTotal = items.reduce((sum, item) => sum + (item.price * item.qty), 0);
+    const { deliveryCharge, onlineDiscount, finalTotal } = calculateBill(subTotal);
 
     const orderData = {
         customerName: document.getElementById("cust-name").value,
@@ -238,10 +245,11 @@ document.getElementById("order-form").addEventListener("submit", async (e) => {
         customerAddress: document.getElementById("cust-address").value,
         items: items,
         subTotal: subTotal,
-        deliveryFee: DELIVERY_FEE,
-        grandTotal: subTotal + DELIVERY_FEE,
+        deliveryFee: deliveryCharge,
+        discount: onlineDiscount,
+        grandTotal: finalTotal,
         status: "Pending",
-        paymentInfo: paymentSelect.value === "UPI Online" ? "UPI Online (Check PhonePe/GPay)" : "Cash on Delivery (COD)",
+        paymentInfo: paymentSelect.value === "UPI Online" ? "UPI Online (Paid/Check App)" : "Cash on Delivery (COD)",
         gpsLink: document.getElementById("cust-gps-link").value,
         timestamp: Date.now()
     };
@@ -249,13 +257,12 @@ document.getElementById("order-form").addEventListener("submit", async (e) => {
     try {
         await addDoc(collection(db, "orders"), orderData);
         localStorage.setItem("ghartak_profile", JSON.stringify({
-    name: orderData.customerName,
-    phone: orderData.customerPhone,
-    address: orderData.customerAddress
-}));
+            name: orderData.customerName,
+            phone: orderData.customerPhone,
+            address: orderData.customerAddress
+        }));
 
         alert("🎉 Order Placed Successfully!");
-        
         cart = {};
         updateFloatingCart();
         checkoutModal.classList.add("hidden");
@@ -266,7 +273,7 @@ document.getElementById("order-form").addEventListener("submit", async (e) => {
         alert("❌ Error: " + error.message);
     } finally {
         submitBtn.disabled = false;
-        submitBtn.innerText = "Place Order (Cash on Delivery)";
+        submitBtn.innerText = "Place Order";
     }
 });
 
@@ -308,7 +315,6 @@ function loadUserOrders(phone) {
     });
 }
 
-// 1. Auto-Fill Saved Customer Details (Smart Login)
 window.addEventListener("DOMContentLoaded", () => {
     const savedProfile = JSON.parse(localStorage.getItem("ghartak_profile") || "null");
     if (savedProfile) {
@@ -318,7 +324,6 @@ window.addEventListener("DOMContentLoaded", () => {
     }
 });
 
-// 2. Capture Live GPS Location (₹0 Google Maps Link)
 const gpsBtn = document.getElementById("get-gps-btn");
 const gpsInput = document.getElementById("cust-gps-link");
 
@@ -329,12 +334,11 @@ gpsBtn.addEventListener("click", () => {
     }
     gpsBtn.innerText = "⏳ Fetching your exact location...";
     navigator.geolocation.getCurrentPosition(
-       (pos) => {
-    gpsInput.value = pos.coords.latitude + "," + pos.coords.longitude;
-    gpsBtn.innerText = "✅ GPS Location Attached!";
-    gpsBtn.style.background = "#dcfce7";
-},
-
+        (pos) => {
+            gpsInput.value = pos.coords.latitude + "," + pos.coords.longitude;
+            gpsBtn.innerText = "✅ GPS Location Attached!";
+            gpsBtn.style.background = "#dcfce7";
+        },
         () => {
             gpsBtn.innerText = "❌ Location denied. Please type address clearly.";
         }
@@ -346,17 +350,17 @@ const upiBox = document.getElementById("upi-payment-box");
 const upiPayLink = document.getElementById("upi-pay-link");
 
 paymentSelect.addEventListener("change", () => {
+    renderCheckoutModal();
     if (paymentSelect.value === "UPI Online") {
         upiBox.classList.remove("hidden");
         const amount = grandTotalEl.innerText.replace("₹", "");
-        const upiId = "piyushgaurav891@oksbi"; // यहाँ अपनी असली UPI ID डालें
+        const upiId = "piyushgaurav891@oksbi";
         upiPayLink.href = `upi://pay?pa=${upiId}&pn=GharTak&am=${amount}&cu=INR`;
     } else {
         upiBox.classList.add("hidden");
     }
 });
 
-// Load Live Shops from Firebase + Static Shops
 let allShops = [...shopsData];
 
 onSnapshot(collection(db, "shops"), (snapshot) => {
@@ -367,7 +371,5 @@ onSnapshot(collection(db, "shops"), (snapshot) => {
     allShops = [...shopsData, ...liveShops];
     renderShops(allShops);
 });
-
-
 
 renderShops(shopsData);
