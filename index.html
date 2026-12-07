@@ -79,11 +79,15 @@
                 <button id="close-checkout" class="close-btn">✕</button>
             </div>
             <div id="checkout-items" class="checkout-items-list"></div>
-            <div class="bill-summary">
-                <p>Item Total: <span id="sub-total">₹0</span></p>
-                <p>Delivery Partner Fee: <span id="delivery-fee">₹20</span></p>
-                <h4>To Pay (COD): <span id="grand-total">₹0</span></h4>
+                        <div class="bill-summary" style="background:#f8fafc; padding:12px; border-radius:8px; margin:12px 0; border:1px solid #e2e8f0;">
+                <div id="sub-total"></div>
+                <hr style="margin:8px 0; border:0; border-top:1px dashed #cbd5e1;">
+                <div style="display:flex; justify-content:space-between; font-weight:bold; font-size:16px; color:#0f172a;">
+                    <span>To Pay:</span>
+                    <span id="grand-total">₹0</span>
+                </div>
             </div>
+
             <form id="order-form">
                 <input type="text" id="cust-name" placeholder="Your Full Name" required>
                 <input type="tel" id="cust-phone" placeholder="10-Digit Mobile Number" pattern="[0-9]{10}" required>
