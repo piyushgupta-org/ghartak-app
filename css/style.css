@@ -534,3 +534,194 @@ body {
 .live-status-pill { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; background: #fef3c7; color: #b45309; }
 .live-status-pill.delivered { background: #dcfce7; color: #15803d; }
 
+/* === PREMIUM ZOMATO/SWIGGY UI UPGRADE (GREEN THEME) === */
+
+/* 1. Sticky Glass Header */
+.app-header {
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.header-top, .search-box {
+    max-width: 1140px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* 2. Auto-Sliding & Touch-Swipe Banner Carousel */
+.banner-carousel {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.banner-track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    gap: 14px;
+    border-radius: 18px;
+    scrollbar-width: none;
+}
+
+.banner-track::-webkit-scrollbar {
+    display: none;
+}
+
+.banner-slide {
+    min-width: 100%;
+    scroll-snap-align: start;
+    color: #ffffff;
+    border-radius: 18px;
+    padding: 20px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 10px 24px rgba(6, 95, 70, 0.18);
+    position: relative;
+    overflow: hidden;
+}
+
+.slide-emerald { background: linear-gradient(135deg, #065f46 0%, #16a34a 100%); }
+.slide-forest  { background: linear-gradient(135deg, #14532d 0%, #15803d 100%); }
+.slide-teal    { background: linear-gradient(135deg, #0f766e 0%, #059669 100%); }
+
+.banner-slide h2 {
+    font-size: 19px;
+    font-weight: 800;
+    margin: 6px 0 4px;
+}
+
+.banner-slide p {
+    font-size: 12.5px;
+    opacity: 0.92;
+}
+
+.banner-dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.b-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #cbd5e1;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.b-dot.active {
+    width: 22px;
+    border-radius: 6px;
+    background: #16a34a;
+}
+
+/* 3. Premium Category Pills & Shop Cards */
+.pill {
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    transition: all 0.2s ease;
+}
+
+.pill:hover {
+    border-color: #16a34a;
+    color: #16a34a;
+}
+
+.pill.active {
+    background: #16a34a;
+    border-color: #16a34a;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);
+}
+
+.shop-card {
+    border: 1px solid #f1f5f9;
+    border-radius: 18px;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.shop-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 28px rgba(15, 23, 42, 0.1);
+}
+
+.shop-img-wrapper {
+    overflow: hidden;
+}
+
+.shop-card img {
+    transition: transform 0.35s ease;
+}
+
+.shop-card:hover img {
+    transform: scale(1.04);
+}
+
+.menu-item {
+    border: 1px solid #f1f5f9;
+    transition: box-shadow 0.2s ease;
+}
+
+.menu-item:hover {
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+}
+
+/* 4. Tablet Responsive (640px and up) */
+@media (min-width: 640px) {
+    .container {
+        max-width: 760px;
+        padding: 20px;
+    }
+    .shops-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 18px;
+    }
+    .menu-list {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+    }
+    .banner-slide {
+        min-width: 48.5%;
+    }
+    .modal {
+        align-items: center;
+        padding: 20px;
+    }
+    .modal-content {
+        border-radius: 22px;
+        max-width: 520px;
+        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+    }
+}
+
+/* 5. Laptop & Desktop Responsive (1024px and up) */
+@media (min-width: 1024px) {
+    .container {
+        max-width: 1140px;
+        padding: 24px;
+    }
+    .shops-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 22px;
+    }
+    .shop-card img {
+        height: 195px;
+    }
+    .banner-slide {
+        min-width: 32.3%;
+    }
+    .floating-cart {
+        max-width: 650px;
+    }
+    #install-banner {
+        max-width: 450px;
+        left: auto;
+        right: 24px;
+    }
+}
