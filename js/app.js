@@ -404,3 +404,36 @@ if (closeBannerBtn) {
     });
 }
 
+// === AUTO-SLIDING & TOUCH-SWIPE BANNER LOGIC ===
+(function initPromoSlider() {
+    const track = document.getElementById('banner-track');
+    const dots = document.querySelectorAll('.b-dot');
+    if (!track || !dots.length) return;
+
+    let current = 0;
+    const goToSlide = (index) => {
+        const slides = track.querySelectorAll('.banner-slide');
+        if (!slides.length) return;
+        current = index % slides.length;
+        track.scrollTo({ left: slides[current].offsetLeft - track.offsetLeft, behavior: 'smooth' });
+        dots.forEach((d, i) => d.classList.toggle('active', i === current));
+    };
+
+    let autoPlay = setInterval(() => goToSlide(current + 1), 3500);
+
+    track.addEventListener('touchstart', () => clearInterval(autoPlay), { passive: true });
+    track.addEventListener('scroll', () => {
+        const slideW = track.querySelector('.banner-slide')?.offsetWidth || 1;
+        const activeIdx = Math.round(track.scrollLeft / slideW);
+        dots.forEach((d, i) => d.classList.toggle('active', i === activeIdx));
+    }, { passive: true });
+
+    dots.forEach((dot, i) => {
+        dot.addEventListener('click', () => {
+            clearInterval(autoPlay);
+            goToSlide(i);
+        });
+    });
+})();
+
+
