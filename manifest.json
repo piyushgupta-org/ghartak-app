@@ -1,15 +1,20 @@
 {
-  "name": "GharTak - Instant Local Delivery",
+  "name": "GharTak",
   "short_name": "GharTak",
   "start_url": "/index.html",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#16a34a",
+  "theme_color": "#10b981",
   "icons": [
     {
-      "src": "https://flaticon.com",
+      "src": "logo.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "logo.jpg",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/jpeg"
     }
   ]
 }
