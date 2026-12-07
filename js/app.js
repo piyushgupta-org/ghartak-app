@@ -373,3 +373,34 @@ onSnapshot(collection(db, "shops"), (snapshot) => {
 });
 
 renderShops(shopsData);
+
+// Bottom Slide-Up PWA Install Banner Logic
+let deferredPrompt;
+const installBanner = document.getElementById("install-banner");
+const installBtn = document.getElementById("install-app-btn");
+const closeBannerBtn = document.getElementById("close-install-banner");
+
+window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (installBanner) installBanner.style.display = "flex";
+});
+
+if (installBtn) {
+    installBtn.addEventListener("click", async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === "accepted" && installBanner) {
+            installBanner.style.display = "none";
+        }
+        deferredPrompt = null;
+    });
+}
+
+if (closeBannerBtn) {
+    closeBannerBtn.addEventListener("click", () => {
+        if (installBanner) installBanner.style.display = "none";
+    });
+}
+
