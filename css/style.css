@@ -808,3 +808,64 @@ body {
     .shops-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 22px !important; }
     .shop-card img { height: 185px !important; }
 }
+
+/* === DARK BOLD LOGO & BIGGER BANNER OVERRIDE === */
+.goneed-svg-wrap {
+    display: inline-flex;
+    align-items: center;
+    font-size: 29px;
+    font-weight: 900;
+    font-style: italic;
+    letter-spacing: -1px;
+    line-height: 1;
+}
+
+.wing-svg {
+    margin-right: 3px;
+    transform: skewX(-10deg);
+}
+
+.word-go {
+    color: #083b27 !important;
+    font-weight: 900 !important;
+}
+
+.word-need {
+    color: #e5a910 !important;
+    font-weight: 900 !important;
+}
+
+.brand-sub-tag {
+    color: #083b27 !important;
+    font-size: 10.5px !important;
+    font-weight: 800 !important;
+    letter-spacing: 1px !important;
+    margin-top: 3px !important;
+}
+
+/* बैनर का साइज बड़ा करने के लिए */
+.promo-slide {
+    min-height: 148px !important;
+    padding: 24px 22px !important;
+}
+
+.slide-info h2 {
+    font-size: 21px !important;
+    margin: 8px 0 6px !important;
+}
+
+.slide-info p {
+    font-size: 13px !important;
+}
+
+.slide-icon {
+    font-size: 52px !important;
+}
+
+@media (min-width: 640px) {
+    .promo-slide {
+        min-height: 165px !important;
+        padding: 28px 26px !important;
+    }
+}
+
