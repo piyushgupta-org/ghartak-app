@@ -13,54 +13,64 @@
 </head>
 <body>
 
-    <!-- 1. मॉडर्न स्टिकी हेडर -->
+        <!-- 1. GoNeed Brand Header -->
     <header class="app-header">
-        <div class="header-top">
-            <div class="brand-box">
-                <span class="logo-icon">⚡</span>
-                <div>
-                    <h1 class="brand-name">GoNeed</h1>
-                    <p class="location-text">📍 Delivering in 20 mins • Your City</p>
-                </div>
-            </div>
-                        <button id="my-orders-btn" class="admin-link-btn">My Orders 📦</button>
+        <div class="header-inner">
+            <div class="header-top">
+                <button type="button" class="icon-circle-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Top">☰</button>
 
-        </div>
-        <div class="search-box">
-            <span class="search-icon">🔍</span>
-            <input type="text" id="search-input" placeholder="Search for samosa, paneer, milk, or shops...">
+                <div class="goneed-brand-center">
+                    <div class="goneed-logo-mark">
+                        <span class="speed-wings"><span></span><span></span><span></span></span>
+                        <span class="word-go">Go</span><span class="word-need">Need</span>
+                    </div>
+                    <span class="brand-sub-tag">DELIVERING HAPPINESS</span>
+                </div>
+
+                <button type="button" id="top-orders-icon" class="icon-profile-btn" title="My Orders">👤</button>
+            </div>
+
+            <div class="loc-bar-pill">
+                <span>📍 Delivering to <strong>Nigohan, Lucknow</strong></span>
+                <span class="time-badge-gold">⚡ 20 MINS</span>
+            </div>
+
+            <div class="search-box" style="margin-top: 10px;">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="search-input" placeholder="Search food, groceries, medicines, or shops...">
+            </div>
         </div>
     </header>
 
     <!-- 2. मुख्य होम व्यू -->
     <main id="shops-view" class="container">
-        
-                <!-- Premium Auto-Sliding & Swipe Banner Carousel -->
+
+        <!-- Auto-Sliding & Touch-Swipe Promo Banners -->
         <div class="banner-carousel">
             <div class="banner-track" id="banner-track">
-                <div class="banner-slide slide-emerald">
-                    <div class="promo-text">
-                        <span class="promo-tag">LOCAL SPECIAL</span>
-                        <h2>Craving Something Delicious?</h2>
-                        <p>Order from Nigohan's famous shops in 20 mins.</p>
+                <div class="promo-slide slide-forest">
+                    <div class="slide-info">
+                        <span class="slide-badge">⚡ NIGOHAN EXPRESS</span>
+                        <h2>Delivering Happiness</h2>
+                        <p>Food, Groceries & Medicines in 20 mins</p>
                     </div>
-                    <div class="promo-emoji">🛵💨</div>
+                    <div class="slide-icon">🛵</div>
                 </div>
-                <div class="banner-slide slide-forest">
-                    <div class="promo-text">
-                        <span class="promo-tag">FREE DELIVERY</span>
-                        <h2>Zero Delivery Fee!</h2>
-                        <p>Enjoy FREE doorstep delivery on orders ₹199 & above.</p>
+                <div class="promo-slide slide-gold">
+                    <div class="slide-info">
+                        <span class="slide-badge dark">🎁 FREE DELIVERY</span>
+                        <h2>Zero Fee Above ₹199</h2>
+                        <p>Save ₹15 on every order of ₹199 or more</p>
                     </div>
-                    <div class="promo-emoji">🎁🛒</div>
+                    <div class="slide-icon">🛍️</div>
                 </div>
-                <div class="banner-slide slide-teal">
-                    <div class="promo-text">
-                        <span class="promo-tag">INSTANT UPI OFFER</span>
-                        <h2>Flat ₹5 Instant OFF</h2>
-                        <p>Pay online via GPay, PhonePe, or Paytm.</p>
+                <div class="promo-slide slide-emerald">
+                    <div class="slide-info">
+                        <span class="slide-badge">💸 INSTANT OFFER</span>
+                        <h2>Flat ₹5 OFF on UPI</h2>
+                        <p>Pay via GPay, PhonePe or Paytm & save now</p>
                     </div>
-                    <div class="promo-emoji">⚡💸</div>
+                    <div class="slide-icon">💊</div>
                 </div>
             </div>
             <div class="banner-dots" id="banner-dots">
@@ -70,16 +80,34 @@
             </div>
         </div>
 
-
-        <!-- कैटेगरी फ़िल्टर बटन -->
-        <div class="category-pills" id="category-filters">
-            <button class="pill active" data-cat="All">All Shops</button>
-            <button class="pill" data-cat="Sweets & Snacks">🍔 Snacks & Sweets</button>
-            <button class="pill" data-cat="Lunch & Dinner">🍛 Lunch & Dinner</button>
-            <button class="pill" data-cat="Daily Essentials & Grocery">🛒 Grocery</button>
+        <!-- 3 Main Categories: Food, Groceries, Medicines -->
+        <div class="sec-row-head">
+            <h3 class="sec-heading">What do you need today?</h3>
+            <span class="see-all-link" data-cat-trigger="All">Show All</span>
+        </div>
+        <div class="three-cat-grid" id="category-filters">
+            <button type="button" class="pill cat-card card-food" data-cat="Lunch & Dinner">
+                <span class="cat-emoji">🍔</span>
+                <strong>Food</strong>
+                <small>Meals & Snacks</small>
+            </button>
+            <button type="button" class="pill cat-card card-grocery" data-cat="Daily Essentials & Grocery">
+                <span class="cat-emoji">🛒</span>
+                <strong>Groceries</strong>
+                <small>Daily Needs</small>
+            </button>
+            <button type="button" class="pill cat-card card-med" data-cat="Medicines">
+                <span class="cat-emoji">💊</span>
+                <strong>Medicines</strong>
+                <small>Health & Care</small>
+            </button>
         </div>
 
-        <h2 class="section-title">Popular Shops Near You</h2>
+        <!-- Popular Shops Near You -->
+        <div class="sec-row-head" style="margin-top: 18px;">
+            <h3 class="sec-heading">Popular Shops Near You</h3>
+            <button type="button" class="reset-filter-btn pill active" data-cat="All">All Shops</button>
+        </div>
         <div id="shops-list" class="shops-grid"></div>
     </main>
 
@@ -99,6 +127,24 @@
         </div>
         <button id="open-checkout-btn" class="checkout-trigger-btn">View Cart & Order →</button>
     </div>
+
+    <!-- 5. Mobile Bottom Navigation Bar -->
+    <nav class="bottom-nav-bar">
+        <button type="button" class="bnav-item active" id="nav-home-btn">
+            <span class="bnav-icon">🏠</span>
+            <span>Home</span>
+        </button>
+        <button type="button" class="bnav-item" id="nav-cart-btn">
+            <span class="bnav-icon">🛒<em id="nav-cart-badge" class="nav-dot-badge hidden">0</em></span>
+            <span>Cart</span>
+        </button>
+        <button type="button" class="bnav-item" id="my-orders-btn">
+            <span class="bnav-icon">🧾</span>
+            <span>Orders</span>
+        </button>
+    </nav>
+
+
 
     <!-- 5. चेकआउट मॉडल -->
     <div id="checkout-modal" class="modal hidden">
