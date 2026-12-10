@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GoNeed - Rider Partner App</title>
+  <title>GoNeed - Delivery Partner App</title>
+    <link rel="manifest" href="manifest-delivery.json" />
+  <meta name="theme-color" content="#083b27" />
+
   <style>
     body { font-family: sans-serif; background: #f3f4f6; margin: 0; padding: 15px; }
     .header { background: #111827; color: #fff; padding: 15px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
@@ -61,5 +64,55 @@
   </div>
 
   <script type="module" src="js/delivery.js"></script>
+
+  <div id="rider-install-popup" style="display:flex; position:fixed; bottom:18px; left:14px; right:14px; max-width:450px; margin:0 auto; background:#083b27; color:#ffffff; padding:12px 16px; border-radius:14px; box-shadow:0 10px 25px rgba(0,0,0,0.25); z-index:99999; align-items:center; justify-content:space-between; font-family:'Plus Jakarta Sans',sans-serif;">
+  <div style="display:flex; align-items:center; gap:10px;">
+    <img src="icon.png" alt="GoNeed Rider" style="width:38px; height:38px; border-radius:8px; background:#ffffff;" />
+    <div>
+      <div style="font-size:14px; font-weight:700;">Install GoNeed Rider</div>
+      <div style="font-size:11px; color:#d1fae5;">Accept &amp; deliver orders fast</div>
+    </div>
+  </div>
+  <div style="display:flex; align-items:center; gap:8px;">
+    <button id="rider-install-btn" style="background:#facc15; color:#083b27; border:none; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:800; cursor:pointer;">Install</button>
+    <button onclick="document.getElementById('rider-install-popup').style.display='none'" style="background:transparent; border:none; color:#ffffff; font-size:16px; cursor:pointer; padding:4px;">✕</button>
+  </div>
+</div>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+
+  let riderDeferredPrompt = null;
+  const riderPopup = document.getElementById("rider-install-popup");
+  const riderInstallBtn = document.getElementById("rider-install-btn");
+
+  if (window.matchMedia('(display-mode: standalone)').matches) {
+    riderPopup.style.display = "none";
+  }
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    riderDeferredPrompt = e;
+    riderPopup.style.display = "flex";
+  });
+
+  riderInstallBtn.addEventListener("click", async () => {
+    if (riderDeferredPrompt) {
+      riderDeferredPrompt.prompt();
+      const { outcome } = await riderDeferredPrompt.userChoice;
+      if (outcome === "accepted") {
+        riderPopup.style.display = "none";
+      }
+      riderDeferredPrompt = null;
+    }
+  });
+
+  window.addEventListener("appinstalled", () => {
+    riderPopup.style.display = "none";
+  });
+</script>
+
 </body>
 </html>
