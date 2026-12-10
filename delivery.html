@@ -82,7 +82,9 @@
 
 <script>
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js');
+    navigator.serviceWorker.register('sw-rider.js', { scope: '/delivery.html' }).catch(() => {
+      navigator.serviceWorker.register('sw.js');
+    });
   }
 
   let riderDeferredPrompt = null;
@@ -107,6 +109,8 @@
         riderPopup.style.display = "none";
       }
       riderDeferredPrompt = null;
+    } else {
+      alert("To install GoNeed Rider: Tap the 3 dots (⋮) at top-right of Chrome and tap 'Add to Home screen' or 'Install app'.");
     }
   });
 
@@ -114,6 +118,9 @@
     riderPopup.style.display = "none";
   });
 </script>
+
+
+
 
 </body>
 </html>
