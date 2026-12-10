@@ -1,4 +1,4 @@
-const CACHE_NAME = 'goneed-v3';
+const CACHE_NAME = 'goneed-v4';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
