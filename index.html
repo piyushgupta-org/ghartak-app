@@ -3,53 +3,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GoNeed - Instant Local Delivery</title>
+    <title>GoNeed - Delivering Happiness</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="manifest" href="manifest.json">
-    <link rel="icon" type="image/jpeg" href="logo.png">
-<link rel="apple-touch-icon" href="logo.png">
-
-
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="apple-touch-icon" href="icon.png">
 </head>
 <body>
 
-        <!-- 1. GoNeed Brand Header -->
     <header class="app-header">
         <div class="header-inner">
             <div class="header-top">
-                <button type="button" class="icon-circle-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Top">☰</button>
-
-                                <div class="goneed-brand-center">
-                    <div class="goneed-svg-wrap">
-                        <svg width="26" height="22" viewBox="0 0 28 24" fill="none" xmlns="http://w3.org" class="wing-svg">
-                            <path d="M2 4H26L23 8H5L2 4Z" fill="#083b27"/>
-                            <path d="M6 10.5H25L22.5 14.5H9L6 10.5Z" fill="#083b27"/>
-                            <path d="M10 17H24L21.5 21H12.5L10 17Z" fill="#083b27"/>
-                        </svg>
-                        <span class="word-go">Go</span><span class="word-need">Need</span>
+                <div class="brand-box">
+                    <span class="logo-icon">⚡</span>
+                    <div>
+                        <h1 class="brand-name">Go<span>Need</span></h1>
+                        <p class="location-text">Delivering Happiness • Nigohan (20 mins)</p>
                     </div>
-                    <span class="brand-sub-tag">DELIVERING HAPPINESS</span>
                 </div>
-
-                <button type="button" id="top-orders-icon" class="icon-profile-btn" title="My Orders">👤</button>
+                <button id="my-orders-btn" class="admin-link-btn">My Orders 📦</button>
             </div>
-
-            <div class="loc-bar-pill">
-                <span>📍 Delivering to <strong>Nigohan, Lucknow</strong></span>
-                <span class="time-badge-gold">⚡ 20 MINS</span>
-            </div>
-
-            <div class="search-box" style="margin-top: 10px;">
+            <div class="search-box">
                 <span class="search-icon">🔍</span>
                 <input type="text" id="search-input" placeholder="Search food, groceries, medicines, or shops...">
             </div>
         </div>
     </header>
 
-    <!-- 2. मुख्य होम व्यू -->
     <main id="shops-view" class="container">
-
-        <!-- Auto-Sliding & Touch-Swipe Promo Banners -->
         <div class="banner-carousel">
             <div class="banner-track" id="banner-track">
                 <div class="promo-slide slide-forest">
@@ -83,39 +64,34 @@
                 <span class="b-dot" data-index="2"></span>
             </div>
         </div>
-
-        <!-- 3 Main Categories: Food, Groceries, Medicines -->
         <div class="sec-row-head">
             <h3 class="sec-heading">What do you need today?</h3>
-            <span class="see-all-link" data-cat-trigger="All">Show All</span>
+            <button type="button" class="reset-filter-btn pill active" data-cat="All">Show All</button>
         </div>
         <div class="three-cat-grid" id="category-filters">
-            <button type="button" class="pill cat-card card-food" data-cat="Lunch & Dinner">
+            <button type="button" class="pill cat-card" data-cat="Lunch & Dinner">
                 <span class="cat-emoji">🍔</span>
                 <strong>Food</strong>
                 <small>Meals & Snacks</small>
             </button>
-            <button type="button" class="pill cat-card card-grocery" data-cat="Daily Essentials & Grocery">
+            <button type="button" class="pill cat-card" data-cat="Daily Essentials & Grocery">
                 <span class="cat-emoji">🛒</span>
                 <strong>Groceries</strong>
                 <small>Daily Needs</small>
             </button>
-            <button type="button" class="pill cat-card card-med" data-cat="Medicines">
+            <button type="button" class="pill cat-card" data-cat="Medicines">
                 <span class="cat-emoji">💊</span>
                 <strong>Medicines</strong>
                 <small>Health & Care</small>
             </button>
         </div>
 
-        <!-- Popular Shops Near You -->
-        <div class="sec-row-head" style="margin-top: 18px;">
+        <div class="sec-row-head">
             <h3 class="sec-heading">Popular Shops Near You</h3>
-            <button type="button" class="reset-filter-btn pill active" data-cat="All">All Shops</button>
         </div>
         <div id="shops-list" class="shops-grid"></div>
     </main>
 
-    <!-- 3. दुकान का मेनू व्यू -->
     <section id="menu-view" class="container hidden">
         <button id="back-to-shops" class="back-btn">← Back to All Shops</button>
         <div id="selected-shop-header" class="shop-banner"></div>
@@ -123,7 +99,6 @@
         <div id="menu-list" class="menu-list"></div>
     </section>
 
-    <!-- 4. नीचे तैरता हुआ कार्ट बार -->
     <div id="floating-cart" class="floating-cart hidden">
         <div class="cart-info-left">
             <span id="cart-count" class="cart-badge">0 Items</span>
@@ -131,26 +106,6 @@
         </div>
         <button id="open-checkout-btn" class="checkout-trigger-btn">View Cart & Order →</button>
     </div>
-
-    <!-- 5. Mobile Bottom Navigation Bar -->
-    <nav class="bottom-nav-bar">
-        <button type="button" class="bnav-item active" id="nav-home-btn">
-            <span class="bnav-icon">🏠</span>
-            <span>Home</span>
-        </button>
-        <button type="button" class="bnav-item" id="nav-cart-btn">
-            <span class="bnav-icon">🛒<em id="nav-cart-badge" class="nav-dot-badge hidden">0</em></span>
-            <span>Cart</span>
-        </button>
-        <button type="button" class="bnav-item" id="my-orders-btn">
-            <span class="bnav-icon">🧾</span>
-            <span>Orders</span>
-        </button>
-    </nav>
-
-
-
-    <!-- 5. चेकआउट मॉडल -->
     <div id="checkout-modal" class="modal hidden">
         <div class="modal-content">
             <div class="modal-header">
@@ -158,7 +113,7 @@
                 <button id="close-checkout" class="close-btn">✕</button>
             </div>
             <div id="checkout-items" class="checkout-items-list"></div>
-                        <div class="bill-summary" style="background:#f8fafc; padding:12px; border-radius:8px; margin:12px 0; border:1px solid #e2e8f0;">
+            <div class="bill-summary" style="background:#f8fafc; padding:12px; border-radius:8px; margin:12px 0; border:1px solid #e2e8f0;">
                 <div id="sub-total"></div>
                 <hr style="margin:8px 0; border:0; border-top:1px dashed #cbd5e1;">
                 <div style="display:flex; justify-content:space-between; font-weight:bold; font-size:16px; color:#0f172a;">
@@ -166,72 +121,58 @@
                     <span id="grand-total">₹0</span>
                 </div>
             </div>
-
             <form id="order-form">
                 <input type="text" id="cust-name" placeholder="Your Full Name" required>
                 <input type="tel" id="cust-phone" placeholder="10-Digit Mobile Number" pattern="[0-9]{10}" required>
                 <textarea id="cust-address" placeholder="House No, Street, & Famous Landmark" rows="2" required></textarea>
-                <button type="button" id="get-gps-btn" class="outline-btn full-width" style="margin-bottom:10px; border-style:dashed;">
-    📍 Share Live GPS Location (Optional)
-             </button>
-             <input type="hidden" id="cust-gps-link" value="">
-
-             <div style="margin: 10px 0; padding: 10px; background: #f8fafc; border-radius: 10px; border: 1px solid #e2e8f0;">
-    <label style="font-weight: 700; font-size: 13px; display: block; margin-bottom: 6px;">Payment Option:</label>
-    <select id="payment-method" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 14px;">
-        <option value="Cash on Delivery">💵 Cash on Delivery (COD)</option>
-        <option value="UPI Online">📱 Pay Online (GPay / PhonePe / Paytm)</option>
-    </select>
-
-    <!-- UPI डायरेक्ट बटन (कोई UTR नहीं मांगता) -->
-    <div id="upi-payment-box" class="hidden" style="margin-top: 10px; text-align: center; background: #fff; padding: 10px; border-radius: 8px; border: 1px dashed #16a34a;">
-        <p style="font-size: 12px; color: #475569; margin-bottom: 8px;">Click below to pay via any UPI app, then click Place Order:</p>
-        <a id="upi-pay-link" href="#" class="primary-btn" style="display: inline-block; text-decoration: none; font-size: 13px; padding: 9px 16px;">⚡ Pay Now via UPI App</a>
-    </div>
-</div>
-
-
+                <button type="button" id="get-gps-btn" class="outline-btn full-width" style="margin-bottom:10px; border-style:dashed;">📍 Share Live GPS Location (Optional)</button>
+                <input type="hidden" id="cust-gps-link" value="">
+                <div style="margin: 10px 0; padding: 10px; background: #f8fafc; border-radius: 10px; border: 1px solid #e2e8f0;">
+                    <label style="font-weight: 700; font-size: 13px; display: block; margin-bottom: 6px;">Payment Option:</label>
+                    <select id="payment-method" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 14px;">
+                        <option value="Cash on Delivery">💵 Cash on Delivery (COD)</option>
+                        <option value="UPI Online">📱 Pay Online (GPay / PhonePe / Paytm)</option>
+                    </select>
+                    <div id="upi-payment-box" class="hidden" style="margin-top: 10px; text-align: center; background: #fff; padding: 10px; border-radius: 8px; border: 1px dashed #16a34a;">
+                        <p style="font-size: 12px; color: #475569; margin-bottom: 8px;">Click below to pay via any UPI app, then click Place Order:</p>
+                        <a id="upi-pay-link" href="#" class="primary-btn" style="display: inline-block; text-decoration: none; font-size: 13px; padding: 9px 16px;">⚡ Pay Now via UPI App</a>
+                    </div>
+                </div>
                 <button type="submit" id="submit-order-btn" class="primary-btn full-width">Place Order (Cash on Delivery)</button>
             </form>
         </div>
     </div>
 
     <div id="orders-modal" class="modal hidden">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h3>📦 Track Your Orders</h3>
-            <button id="close-orders-modal" class="close-btn">✕</button>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📦 Track Your Orders</h3>
+                <button id="close-orders-modal" class="close-btn">✕</button>
+            </div>
+            <div class="track-search-box">
+                <input type="tel" id="track-phone-input" placeholder="10-digit mobile number" maxlength="10">
+                <button id="search-orders-btn" class="primary-btn">Track</button>
+            </div>
+            <div id="customer-orders-list" class="checkout-items-list" style="margin-top:15px;"></div>
         </div>
-        <div class="track-search-box">
-            <input type="tel" id="track-phone-input" placeholder="10-digit mobile number" maxlength="10">
-            <button id="search-orders-btn" class="primary-btn">Track</button>
-        </div>
-        <div id="customer-orders-list" class="checkout-items-list" style="margin-top:15px;"></div>
     </div>
-</div>
 
+    <div id="install-banner" style="display:none; position:fixed; bottom:15px; left:15px; right:15px; background:#0f172a; color:#fff; padding:14px 16px; border-radius:12px; box-shadow:0 10px 25px rgba(0,0,0,0.3); z-index:9998; align-items:center; justify-content:space-between; gap:10px;">
+        <div style="display:flex; align-items:center; gap:10px;">
+            <img src="icon.png" alt="GoNeed" style="width:40px; height:40px; border-radius:8px; background:#fff; object-fit:cover;">
+            <div>
+                <strong style="font-size:14px; display:block;">Install GoNeed</strong>
+                <span style="font-size:11px; color:#94a3b8;">Fast ordering & live tracking</span>
+            </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+            <button id="install-app-btn" style="background:#16a34a; color:#fff; border:none; padding:8px 14px; border-radius:8px; font-weight:bold; font-size:13px; cursor:pointer;">Install 📲</button>
+            <button id="close-install-banner" style="background:transparent; color:#94a3b8; border:none; font-size:18px; cursor:pointer; padding:4px;">✕</button>
+        </div>
+    </div>
 
-    <!-- डेटा और लॉजिक फाइलें -->
     <script src="js/data.js"></script>
     <script type="module" src="js/app.js"></script>
     <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
-
-
-    <!-- Bottom Install App Popup Banner -->
-<div id="install-banner" style="display:none; position:fixed; bottom:15px; left:15px; right:15px; background:#0f172a; color:#fff; padding:14px 16px; border-radius:12px; box-shadow:0 10px 25px rgba(0,0,0,0.3); z-index:9998; align-items:center; justify-content:space-between; gap:10px;">
-    <div style="display:flex; align-items:center; gap:10px;">
-        <img src="icon.png" alt="GoNeed" style="width:40px; height:40px; border-radius:8px; background:#fff; object-fit:cover;">
-        <div>
-            <strong style="font-size:14px; display:block;">Install App</strong>
-            <span style="font-size:11px; color:#94a3b8;">Fast ordering & live tracking</span>
-        </div>
-    </div>
-    <div style="display:flex; align-items:center; gap:8px;">
-        <button id="install-app-btn" style="background:#16a34a; color:#fff; border:none; padding:8px 14px; border-radius:8px; font-weight:bold; font-size:13px; cursor:pointer;">Install 📲</button>
-        <button id="close-install-banner" style="background:transparent; color:#94a3b8; border:none; font-size:18px; cursor:pointer; padding:4px;">✕</button>
-    </div>
-</div>
-
-
 </body>
 </html>
