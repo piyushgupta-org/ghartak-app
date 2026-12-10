@@ -436,4 +436,54 @@ if (closeBannerBtn) {
     });
 })();
 
+// === GONEED BANNER SLIDER & BOTTOM NAV SYNC ===
+(function () {
+    const track = document.getElementById('banner-track');
+    const dots = document.querySelectorAll('.b-dot');
+    if (track && dots.length) {
+        let idx = 0;
+        const goSlide = (n) => {
+            const slides = track.querySelectorAll('.promo-slide');
+            if (!slides.length) return;
+            idx = n % slides.length;
+            track.scrollTo({ left: slides[idx].offsetLeft - track.offsetLeft, behavior: 'smooth' });
+            dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+        };
+        let timer = setInterval(() => goSlide(idx + 1), 3500);
+        track.addEventListener('touchstart', () => clearInterval(timer), { passive: true });
+        track.addEventListener('scroll', () => {
+            const w = track.querySelector('.promo-slide')?.offsetWidth || 1;
+            const active = Math.round(track.scrollLeft / w);
+            dots.forEach((d, i) => d.classList.toggle('active', i === active));
+        }, { passive: true });
+        dots.forEach((dot, i) => dot.addEventListener('click', () => { clearInterval(timer); goSlide(i); }));
+    }
 
+    document.getElementById('top-orders-icon')?.addEventListener('click', () => {
+        document.getElementById('my-orders-btn')?.click();
+    });
+
+    document.getElementById('nav-home-btn')?.addEventListener('click', () => {
+        document.getElementById('back-to-shops')?.click();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    document.getElementById('nav-cart-btn')?.addEventListener('click', () => {
+        const checkoutBtn = document.getElementById('open-checkout-btn');
+        if (checkoutBtn && !document.getElementById('floating-cart')?.classList.contains('hidden')) {
+            checkoutBtn.click();
+        } else {
+            alert('Your cart is empty! Add items from any shop first.');
+        }
+    });
+
+    const cartCountEl = document.getElementById('cart-count');
+    const navBadge = document.getElementById('nav-cart-badge');
+    if (cartCountEl && navBadge) {
+        new MutationObserver(() => {
+            const num = parseInt(cartCountEl.textContent) || 0;
+            navBadge.textContent = num;
+            navBadge.classList.toggle('hidden', num === 0);
+        }).observe(cartCountEl, { childList: true, characterData: true, subtree: true });
+    }
+})();
