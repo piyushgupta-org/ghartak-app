@@ -124,25 +124,27 @@ function renderFilteredOrders() {
         btn.onclick = (e) => updateDoc(doc(db, "orders", e.target.getAttribute("data-id")), { status: "Delivered" });
     });
 }
-// 5. Photo Compressor
-function compressImage(file) {
-    return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.readAsDataURL(file);
-        reader.onload = (event) => {
-            const img = new Image();
-            img.src = event.target.result;
-            img.onload = () => {
-                const canvas = document.createElement("canvas");
-                const scale = 500 / img.width;
-                canvas.width = 500;
-                canvas.height = img.height * scale;
-                const ctx = canvas.getContext("2d");
-                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                resolve(canvas.toDataURL("image/jpeg", 0.7));
-            };
-        };
+// 5. Upload Image to Cloudinary
+async function uploadToCloudinary(file) {
+    const cloudName = "nrexclzu";
+    const uploadPreset = "goneed_preset";
+    const url = "https://" + "api.cloudinary." + `com/v1_1/${cloudName}/image/upload`;
+
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("upload_preset", uploadPreset);
+
+    const response = await fetch(url, {
+        method: "POST",
+        body: formData
     });
+
+    if (!response.ok) {
+        throw new Error("Image upload failed");
+    }
+
+    const data = await response.json();
+    return data.secure_url;
 }
 
 // 6. Add New Shop Form
@@ -159,7 +161,7 @@ document.getElementById("add-shop-form").onsubmit = async (e) => {
         const fileInput = document.getElementById("new-shop-file");
         const rawMenu = document.getElementById("new-shop-menu").value.trim();
 
-        const compressedPhoto = await compressImage(fileInput.files[0]);
+        const compressedPhoto = await uploadToCloudinary(fileInput.files[0]);
 
         const menu = rawMenu.split("\n").map((line, index) => {
             const parts = line.split("-");
