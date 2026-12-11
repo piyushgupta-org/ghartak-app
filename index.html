@@ -5,6 +5,44 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>GoNeed - Delivering Happiness</title>
   <link rel="stylesheet" href="css/style.css">
+    <style>
+    * { box-sizing: border-box; }
+    img { max-width: 100%; height: auto; }
+    .grocery-grid {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 12px !important;
+      width: 100% !important;
+    }
+    .g-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 10px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+    .g-img-box {
+      width: 100% !important;
+      height: 95px !important;
+      background: #f8fafc;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .g-img-box img {
+      width: 80px !important;
+      height: 80px !important;
+      object-fit: contain !important;
+    }
+  </style>
+
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="apple-touch-icon" href="icon.png">
