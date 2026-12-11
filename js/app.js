@@ -70,24 +70,25 @@ function renderDirectGroceries(searchQuery = "") {
 
   allGroceryItems.forEach(item => {
     const qty = cart[item.id] ? cart[item.id].qty : 0;
-    const mrp = item.mrp || Math.round(item.price * 1.12);
-    const discount = Math.round(((mrp - item.price) / mrp) * 100);
+    const price = Number(item.price) || 0;
+    const mrp = Number(item.mrp) || price;
+    const hasDiscount = mrp > price;
+    const discount = hasDiscount ? Math.round(((mrp - price) / mrp) * 100) : 0;
     const imgUrl = item.image || "https://flaticon.com";
 
     const card = document.createElement("div");
     card.className = "g-card";
     card.innerHTML = `
-      ${discount > 0 ? `<span class="g-badge">${discount}% OFF</span>` : ""}
+      ${hasDiscount && discount > 0 ? `<span class="g-badge">${discount}% OFF</span>` : ""}
       <div class="g-img-box">
         <img src="${imgUrl}" alt="${item.name}">
       </div>
-      <span class="g-time">⚡ ${item.deliveryTime || "20 mins"}</span>
       <h4 class="g-title">${item.name}</h4>
       <span class="g-weight">${item.weight || "1 Pack"}</span>
       <div class="g-footer">
-        <div>
-          <span class="g-price">₹${item.price}</span>
-          <span class="g-mrp">₹${mrp}</span>
+        <div class="g-price-box">
+          <span class="g-price">₹${price}</span>
+          ${hasDiscount ? `<span class="g-mrp">₹${mrp}</span>` : ""}
         </div>
         <div id="g-btn-${item.id}"></div>
       </div>
