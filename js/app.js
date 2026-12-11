@@ -2,6 +2,7 @@ import { db, collection, addDoc, onSnapshot } from "./firebase-config.js";
 
 let cart = {};
 let currentShop = null;
+let allDirectGroceries = [];
 
 const shopsView = document.getElementById("shops-view");
 const menuView = document.getElementById("menu-view");
@@ -9,6 +10,10 @@ const shopsListEl = document.getElementById("shops-list");
 const menuListEl = document.getElementById("menu-list");
 const selectedShopHeader = document.getElementById("selected-shop-header");
 const searchInput = document.getElementById("search-input");
+
+const directGroceriesBox = document.getElementById("direct-groceries-box");
+const directGroceriesList = document.getElementById("direct-groceries-list");
+const groceryItemsCount = document.getElementById("grocery-items-count");
 
 const floatingCart = document.getElementById("floating-cart");
 const cartCountEl = document.getElementById("cart-count");
@@ -20,261 +25,359 @@ const subTotalEl = document.getElementById("sub-total");
 const grandTotalEl = document.getElementById("grand-total");
 
 function renderShops(shops) {
-    shopsListEl.innerHTML = "";
-    if (shops.length === 0) {
-        shopsListEl.innerHTML = "<p style='text-align:center; color:#64748b; padding:20px;'>No shops or items found.</p>";
-        return;
-    }
+  shopsListEl.innerHTML = "";
+  if (shops.length === 0) {
+    shopsListEl.innerHTML = "<p style='text-align:center; color:#64748b; padding:20px;'>No shops or items found.</p>";
+    return;
+  }
 
-    shops.forEach(shop => {
-        const card = document.createElement("div");
-        card.className = "shop-card";
-        card.innerHTML = `
-            <div class="shop-img-wrapper">
-                <img src="${shop.image}" alt="${shop.name}">
-                <span class="delivery-pill">⏱️ ${shop.deliveryTime}</span>
-            </div>
-            <div class="shop-info">
-                <div class="shop-title-row">
-                    <h3 class="shop-name">${shop.name}</h3>
-                    <span class="rating-badge">★ ${shop.rating}</span>
-                </div>
-                <p class="shop-meta">${shop.category}</p>
-            </div>
-        `;
-        card.addEventListener("click", () => openShopMenu(shop));
-        shopsListEl.appendChild(card);
-    });
+  shops.forEach(shop => {
+    const card = document.createElement("div");
+    card.className = "shop-card";
+    card.innerHTML = `
+      <div class="shop-img-wrapper">
+        <img src="${shop.image}" alt="${shop.name}">
+        <span class="delivery-pill">⏱️ ${shop.deliveryTime}</span>
+      </div>
+      <div class="shop-info">
+        <div class="shop-title-row">
+          <h3 class="shop-name">${shop.name}</h3>
+          <span class="rating-badge">★ ${shop.rating}</span>
+        </div>
+        <p class="shop-meta">${shop.category}</p>
+      </div>
+    `;
+    card.addEventListener("click", () => openShopMenu(shop));
+    shopsListEl.appendChild(card);
+  });
+}
+
+function renderDirectGroceries(searchQuery = "") {
+  let allGroceryItems = [...allDirectGroceries];
+
+  if (searchQuery) {
+    allGroceryItems = allGroceryItems.filter(i => i.name.toLowerCase().includes(searchQuery));
+  }
+
+  if (groceryItemsCount) groceryItemsCount.innerText = `${allGroceryItems.length} Items`;
+  if (!directGroceriesList) return;
+  directGroceriesList.innerHTML = "";
+
+  if (allGroceryItems.length === 0) {
+    directGroceriesList.innerHTML = "<p style='grid-column:1/-1; text-align:center; color:#64748b; padding:20px;'>No grocery items added yet.</p>";
+    return;
+  }
+
+  allGroceryItems.forEach(item => {
+    const qty = cart[item.id] ? cart[item.id].qty : 0;
+    const mrp = item.mrp || Math.round(item.price * 1.12);
+    const discount = Math.round(((mrp - item.price) / mrp) * 100);
+    const imgUrl = item.image || "https://flaticon.com";
+
+    const card = document.createElement("div");
+    card.className = "g-card";
+    card.innerHTML = `
+      ${discount > 0 ? `<span class="g-badge">${discount}% OFF</span>` : ""}
+      <div class="g-img-box">
+        <img src="${imgUrl}" alt="${item.name}">
+      </div>
+      <span class="g-time">⚡ ${item.deliveryTime || "20 mins"}</span>
+      <h4 class="g-title">${item.name}</h4>
+      <span class="g-weight">${item.weight || "1 Pack"}</span>
+      <div class="g-footer">
+        <div>
+          <span class="g-price">₹${item.price}</span>
+          <span class="g-mrp">₹${mrp}</span>
+        </div>
+        <div id="g-btn-${item.id}"></div>
+      </div>
+    `;
+    directGroceriesList.appendChild(card);
+    renderGroceryButton(item, qty);
+  });
+}
+
+function renderGroceryButton(item, qty) {
+  const container = document.getElementById(`g-btn-${item.id}`);
+  if (!container) return;
+  container.innerHTML = "";
+
+  if (qty === 0) {
+    const addBtn = document.createElement("button");
+    addBtn.className = "add-btn";
+    addBtn.innerText = "ADD +";
+    addBtn.onclick = () => updateGroceryCart(item, 1);
+    container.appendChild(addBtn);
+  } else {
+    const controls = document.createElement("div");
+    controls.className = "qty-controls";
+    controls.innerHTML = `<button>-</button><span>${qty}</span><button>+</button>`;
+    const [minusBtn, , plusBtn] = controls.children;
+    minusBtn.onclick = () => updateGroceryCart(item, -1);
+    plusBtn.onclick = () => updateGroceryCart(item, 1);
+    container.appendChild(controls);
+  }
+}
+
+function updateGroceryCart(item, change) {
+  if (!cart[item.id]) {
+    cart[item.id] = { ...item, qty: 0, shopName: item.shopName || "GoNeed Daily Mart" };
+  }
+  cart[item.id].qty += change;
+  if (cart[item.id].qty <= 0) delete cart[item.id];
+
+  const newQty = cart[item.id] ? cart[item.id].qty : 0;
+  renderGroceryButton(item, newQty);
+  updateFloatingCart();
 }
 
 document.querySelectorAll(".pill").forEach(btn => {
-    btn.addEventListener("click", () => {
-        document.querySelectorAll(".pill").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".pill").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
 
-        const category = btn.getAttribute("data-cat");
-        if (category === "All") {
-            renderShops(allShops);
-        } else {
-            const filtered = allShops.filter(shop => shop.category === category);
-            renderShops(filtered);
-        }
-    });
+    const category = (btn.getAttribute("data-cat") || "").toLowerCase();
+    if (category.includes("grocer")) {
+      shopsListEl.classList.add("hidden");
+      if (directGroceriesBox) directGroceriesBox.classList.remove("hidden");
+      renderDirectGroceries(searchInput.value.toLowerCase().trim());
+    } else if (category === "all") {
+      if (directGroceriesBox) directGroceriesBox.classList.add("hidden");
+      shopsListEl.classList.remove("hidden");
+      renderShops(allShops);
+    } else {
+      if (directGroceriesBox) directGroceriesBox.classList.add("hidden");
+      shopsListEl.classList.remove("hidden");
+      const rawCat = btn.getAttribute("data-cat");
+      const filtered = allShops.filter(shop => shop.category === rawCat);
+      renderShops(filtered);
+    }
+  });
 });
 
 function openShopMenu(shop) {
-    currentShop = shop;
-    shopsView.classList.add("hidden");
-    menuView.classList.remove("hidden");
+  currentShop = shop;
+  shopsView.classList.add("hidden");
+  menuView.classList.remove("hidden");
 
-    selectedShopHeader.innerHTML = `
-        <h2>${shop.name}</h2>
-        <p class="shop-meta">${shop.category} • Delivery in ${shop.deliveryTime}</p>
-    `;
-    renderMenuItems(shop.menu);
+  selectedShopHeader.innerHTML = `
+    <h2>${shop.name}</h2>
+    <p class="shop-meta">${shop.category} • Delivery in ${shop.deliveryTime}</p>
+  `;
+  renderMenuItems(shop.menu);
 }
 
 function renderMenuItems(menu) {
-    menuListEl.innerHTML = "";
-    menu.forEach(item => {
-        const qty = cart[item.id] ? cart[item.id].qty : 0;
-        const itemDiv = document.createElement("div");
-        itemDiv.className = "menu-item";
-        itemDiv.innerHTML = `
-            <div class="item-details">
-                <span class="veg-icon"></span>
-                <h4>${item.name}</h4>
-                <p class="item-price">₹${item.price}</p>
-            </div>
-            <div id="btn-container-${item.id}"></div>
-        `;
-        menuListEl.appendChild(itemDiv);
-        renderButtonControls(item, qty);
-    });
+  menuListEl.innerHTML = "";
+  menu.forEach(item => {
+    const qty = cart[item.id] ? cart[item.id].qty : 0;
+    const itemDiv = document.createElement("div");
+    itemDiv.className = "menu-item";
+    itemDiv.innerHTML = `
+      <div class="item-details">
+        <span class="veg-icon"></span>
+        <h4>${item.name}</h4>
+        <p class="item-price">₹${item.price}</p>
+      </div>
+      <div id="btn-container-${item.id}"></div>
+    `;
+    menuListEl.appendChild(itemDiv);
+    renderButtonControls(item, qty);
+  });
 }
+
 function renderButtonControls(item, qty) {
-    const container = document.getElementById(`btn-container-${item.id}`);
-    if (!container) return;
-    container.innerHTML = "";
+  const container = document.getElementById(`btn-container-${item.id}`);
+  if (!container) return;
+  container.innerHTML = "";
 
-    if (qty === 0) {
-        const addBtn = document.createElement("button");
-        addBtn.className = "add-btn";
-        addBtn.innerText = "+ ADD";
-        addBtn.addEventListener("click", () => updateCart(item.id, 1));
-        container.appendChild(addBtn);
-    } else {
-        const controls = document.createElement("div");
-        controls.className = "qty-controls";
+  if (qty === 0) {
+    const addBtn = document.createElement("button");
+    addBtn.className = "add-btn";
+    addBtn.innerText = "+ ADD";
+    addBtn.addEventListener("click", () => updateCart(item.id, 1));
+    container.appendChild(addBtn);
+  } else {
+    const controls = document.createElement("div");
+    controls.className = "qty-controls";
 
-        const minusBtn = document.createElement("button");
-        minusBtn.innerText = "-";
-        minusBtn.addEventListener("click", () => updateCart(item.id, -1));
+    const minusBtn = document.createElement("button");
+    minusBtn.innerText = "-";
+    minusBtn.addEventListener("click", () => updateCart(item.id, -1));
 
-        const qtySpan = document.createElement("span");
-        qtySpan.innerText = qty;
+    const qtySpan = document.createElement("span");
+    qtySpan.innerText = qty;
 
-        const plusBtn = document.createElement("button");
-        plusBtn.innerText = "+";
-        plusBtn.addEventListener("click", () => updateCart(item.id, 1));
+    const plusBtn = document.createElement("button");
+    plusBtn.innerText = "+";
+    plusBtn.addEventListener("click", () => updateCart(item.id, 1));
 
-        controls.append(minusBtn, qtySpan, plusBtn);
-        container.appendChild(controls);
-    }
+    controls.append(minusBtn, qtySpan, plusBtn);
+    container.appendChild(controls);
+  }
 }
 
 function updateCart(itemId, change) {
-    const item = currentShop.menu.find(m => m.id === itemId);
-    if (!item) return;
+  const item = currentShop.menu.find(m => m.id === itemId);
+  if (!item) return;
 
-    if (!cart[itemId]) {
-        cart[itemId] = { ...item, qty: 0, shopName: currentShop.name };
-    }
+  if (!cart[itemId]) {
+    cart[itemId] = { ...item, qty: 0, shopName: currentShop.name };
+  }
 
-    cart[itemId].qty += change;
-    if (cart[itemId].qty <= 0) delete cart[itemId];
+  cart[itemId].qty += change;
+  if (cart[itemId].qty <= 0) delete cart[itemId];
 
-    const newQty = cart[itemId] ? cart[itemId].qty : 0;
-    renderButtonControls(item, newQty);
-    updateFloatingCart();
+  const newQty = cart[itemId] ? cart[itemId].qty : 0;
+  renderButtonControls(item, newQty);
+  updateFloatingCart();
 }
 
 function updateFloatingCart() {
-    const items = Object.values(cart);
-    const totalQty = items.reduce((sum, item) => sum + item.qty, 0);
-    const totalPrice = items.reduce((sum, item) => sum + (item.price * item.qty), 0);
+  const items = Object.values(cart);
+  const totalQty = items.reduce((sum, item) => sum + item.qty, 0);
+  const totalPrice = items.reduce((sum, item) => sum + (item.price * item.qty), 0);
 
-    if (totalQty > 0) {
-        floatingCart.classList.remove("hidden");
-        cartCountEl.innerText = `${totalQty} ${totalQty === 1 ? 'Item' : 'Items'}`;
-        cartTotalEl.innerText = `₹${totalPrice}`;
-    } else {
-        floatingCart.classList.add("hidden");
-    }
+  if (totalQty > 0) {
+    floatingCart.classList.remove("hidden");
+    cartCountEl.innerText = `${totalQty} ${totalQty === 1 ? 'Item' : 'Items'}`;
+    cartTotalEl.innerText = `₹${totalPrice}`;
+  } else {
+    floatingCart.classList.add("hidden");
+  }
 }
 
 document.getElementById("back-to-shops").addEventListener("click", () => {
-    menuView.classList.add("hidden");
-    shopsView.classList.remove("hidden");
+  menuView.classList.add("hidden");
+  shopsView.classList.remove("hidden");
 });
 
 searchInput.addEventListener("input", (e) => {
-    const query = e.target.value.toLowerCase();
+  const query = e.target.value.toLowerCase().trim();
+  const activeCat = (document.querySelector(".pill.active")?.getAttribute("data-cat") || "").toLowerCase();
+
+  if (activeCat.includes("grocer")) {
+    renderDirectGroceries(query);
+  } else {
     const filtered = allShops.filter(shop => 
-        shop.name.toLowerCase().includes(query) || 
-        shop.menu.some(m => m.name.toLowerCase().includes(query))
+      shop.name.toLowerCase().includes(query) || 
+      shop.menu.some(m => m.name.toLowerCase().includes(query))
     );
     renderShops(filtered);
+  }
 });
 
 function calculateBill(subTotal) {
-    const deliveryCharge = subTotal >= 199 ? 0 : 15;
-    const isUpi = document.getElementById("payment-method")?.value === "UPI Online";
-    const onlineDiscount = isUpi ? 5 : 0;
-    const finalTotal = Math.max(0, subTotal + deliveryCharge - onlineDiscount);
-    return { deliveryCharge, onlineDiscount, finalTotal };
+  const deliveryCharge = subTotal >= 199 ? 0 : 15;
+  const isUpi = document.getElementById("payment-method")?.value === "UPI Online";
+  const onlineDiscount = isUpi ? 5 : 0;
+  const finalTotal = Math.max(0, subTotal + deliveryCharge - onlineDiscount);
+  return { deliveryCharge, onlineDiscount, finalTotal };
 }
 
 function renderCheckoutModal() {
-    const items = Object.values(cart);
-    if (items.length === 0) {
-        checkoutModal.classList.add("hidden");
-        return;
-    }
+  const items = Object.values(cart);
+  if (items.length === 0) {
+    checkoutModal.classList.add("hidden");
+    return;
+  }
 
-    checkoutItemsEl.innerHTML = "";
-    let subTotal = 0;
+  checkoutItemsEl.innerHTML = "";
+  let subTotal = 0;
 
-    items.forEach(item => {
-        const itemTotal = item.price * item.qty;
-        subTotal += itemTotal;
-        checkoutItemsEl.innerHTML += `
-            <div class="checkout-item-row" style="align-items:center; border-bottom:1px solid #f1f5f9; padding:8px 0;">
-                <div style="flex:1;">
-                    <strong style="font-size:14px;">${item.name}</strong>
-                    <span style="display:block; font-size:11px; color:#0284c7; font-weight:600;">🏪 ${item.shopName || "Local Shop"}</span>
-                    <span style="display:block; font-size:12px; color:#64748b;">₹${item.price} x ${item.qty} = ₹${itemTotal}</span>
-                </div>
-                <div class="qty-controls" style="transform:scale(0.85);">
-                    <button type="button" onclick="changeCartFromModal('${item.id}', -1)">-</button>
-                    <span>${item.qty}</span>
-                    <button type="button" onclick="changeCartFromModal('${item.id}', 1)">+</button>
-                </div>
-            </div>
-        `;
-    });
-
-    const { deliveryCharge, onlineDiscount, finalTotal } = calculateBill(subTotal);
-
-    subTotalEl.innerHTML = `
-        <div style="font-size:13px; color:#475569; line-height:1.8;">
-            <div style="display:flex; justify-content:space-between;"><span>Item Total:</span> <span>₹${subTotal}</span></div>
-            <div style="display:flex; justify-content:space-between;"><span>Delivery Fee ${subTotal >= 199 ? "(Free above ₹199)" : ""}:</span> <span style="color:${deliveryCharge === 0 ? '#10b981' : '#334155'};">${deliveryCharge === 0 ? "FREE" : "₹" + deliveryCharge}</span></div>
-            ${onlineDiscount > 0 ? `<div style="display:flex; justify-content:space-between; color:#10b981; font-weight:bold;"><span>Online UPI Discount:</span> <span>-₹${onlineDiscount}</span></div>` : `<div style="font-size:11px; color:#0284c7;">💡 Select UPI Online to get flat ₹5 OFF!</div>`}
+  items.forEach(item => {
+    const itemTotal = item.price * item.qty;
+    subTotal += itemTotal;
+    checkoutItemsEl.innerHTML += `
+      <div class="checkout-item-row" style="align-items:center; border-bottom:1px solid #f1f5f9; padding:8px 0;">
+        <div style="flex:1;">
+          <strong style="font-size:14px;">${item.name}</strong>
+          <span style="display:block; font-size:11px; color:#0284c7; font-weight:600;">🏪 ${item.shopName || "Local Shop"}</span>
+          <span style="display:block; font-size:12px; color:#64748b;">₹${item.price} x ${item.qty} = ₹${itemTotal}</span>
         </div>
+        <div class="qty-controls" style="transform:scale(0.85);">
+          <button type="button" onclick="changeCartFromModal('${item.id}', -1)">-</button>
+          <span>${item.qty}</span>
+          <button type="button" onclick="changeCartFromModal('${item.id}', 1)">+</button>
+        </div>
+      </div>
     `;
-    grandTotalEl.innerText = `₹${finalTotal}`;
-    checkoutModal.classList.remove("hidden");
-}
-window.changeCartFromModal = (itemId, change) => {
-    if (!cart[itemId]) return;
-    cart[itemId].qty += change;
-    if (cart[itemId].qty <= 0) delete cart[itemId];
+  });
 
-    updateFloatingCart();
-    if (currentShop) renderMenuItems(currentShop.menu);
-    renderCheckoutModal();
+  const { deliveryCharge, onlineDiscount, finalTotal } = calculateBill(subTotal);
+
+  subTotalEl.innerHTML = `
+    <div style="font-size:13px; color:#475569; line-height:1.8;">
+      <div style="display:flex; justify-content:space-between;"><span>Item Total:</span> <span>₹${subTotal}</span></div>
+      <div style="display:flex; justify-content:space-between;"><span>Delivery Fee ${subTotal >= 199 ? "(Free above ₹199)" : ""}:</span> <span style="color:${deliveryCharge === 0 ? '#10b981' : '#334155'};">${deliveryCharge === 0 ? "FREE" : "₹" + deliveryCharge}</span></div>
+      ${onlineDiscount > 0 ? `<div style="display:flex; justify-content:space-between; color:#10b981; font-weight:bold;"><span>Online UPI Discount:</span> <span>-₹${onlineDiscount}</span></div>` : `<div style="font-size:11px; color:#0284c7;">💡 Select UPI Online to get flat ₹5 OFF!</div>`}
+    </div>
+  `;
+  grandTotalEl.innerText = `₹${finalTotal}`;
+  checkoutModal.classList.remove("hidden");
+}
+
+window.changeCartFromModal = (itemId, change) => {
+  if (!cart[itemId]) return;
+  const itemObj = { ...cart[itemId] };
+  cart[itemId].qty += change;
+  if (cart[itemId].qty <= 0) delete cart[itemId];
+
+  updateFloatingCart();
+  if (currentShop) renderMenuItems(currentShop.menu);
+  renderGroceryButton(itemObj, cart[itemId] ? cart[itemId].qty : 0);
+  renderCheckoutModal();
 };
 
 document.getElementById("open-checkout-btn").addEventListener("click", renderCheckoutModal);
 document.getElementById("close-checkout").addEventListener("click", () => checkoutModal.classList.add("hidden"));
 
 document.getElementById("order-form").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const submitBtn = document.getElementById("submit-order-btn");
-    submitBtn.disabled = true;
-    submitBtn.innerText = "Placing Order...";
+  e.preventDefault();
+  const submitBtn = document.getElementById("submit-order-btn");
+  submitBtn.disabled = true;
+  submitBtn.innerText = "Placing Order...";
 
-    const items = Object.values(cart);
-    const subTotal = items.reduce((sum, item) => sum + (item.price * item.qty), 0);
-    const { deliveryCharge, onlineDiscount, finalTotal } = calculateBill(subTotal);
+  const items = Object.values(cart);
+  const subTotal = items.reduce((sum, item) => sum + (item.price * item.qty), 0);
+  const { deliveryCharge, onlineDiscount, finalTotal } = calculateBill(subTotal);
 
-    const orderData = {
-        customerName: document.getElementById("cust-name").value,
-        customerPhone: document.getElementById("cust-phone").value,
-        customerAddress: document.getElementById("cust-address").value,
-        items: items,
-        subTotal: subTotal,
-        deliveryFee: deliveryCharge,
-        discount: onlineDiscount,
-        grandTotal: finalTotal,
-        status: "Pending",
-        paymentInfo: paymentSelect.value === "UPI Online" ? "UPI Online (Paid/Check App)" : "Cash on Delivery (COD)",
-        gpsLink: document.getElementById("cust-gps-link").value,
-        timestamp: Date.now()
-    };
+  const orderData = {
+    customerName: document.getElementById("cust-name").value,
+    customerPhone: document.getElementById("cust-phone").value,
+    customerAddress: document.getElementById("cust-address").value,
+    items: items,
+    subTotal: subTotal,
+    deliveryFee: deliveryCharge,
+    discount: onlineDiscount,
+    grandTotal: finalTotal,
+    status: "Pending",
+    paymentInfo: paymentSelect.value === "UPI Online" ? "UPI Online (Paid/Check App)" : "Cash on Delivery (COD)",
+    gpsLink: document.getElementById("cust-gps-link").value,
+    timestamp: Date.now()
+  };
 
-    try {
-        await addDoc(collection(db, "orders"), orderData);
-        localStorage.setItem("GoNeed_profile", JSON.stringify({
-            name: orderData.customerName,
-            phone: orderData.customerPhone,
-            address: orderData.customerAddress
-        }));
+  try {
+    await addDoc(collection(db, "orders"), orderData);
+    localStorage.setItem("GoNeed_profile", JSON.stringify({
+      name: orderData.customerName,
+      phone: orderData.customerPhone,
+      address: orderData.customerAddress
+    }));
 
-        alert("🎉 Order Placed Successfully!");
-        cart = {};
-        updateFloatingCart();
-        checkoutModal.classList.add("hidden");
-        menuView.classList.add("hidden");
-        shopsView.classList.remove("hidden");
-        e.target.reset();
-    } catch (error) {
-        alert("❌ Error: " + error.message);
-    } finally {
-        submitBtn.disabled = false;
-        submitBtn.innerText = "Place Order";
-    }
+    alert("🎉 Order Placed Successfully!");
+    cart = {};
+    updateFloatingCart();
+    checkoutModal.classList.add("hidden");
+    menuView.classList.add("hidden");
+    shopsView.classList.remove("hidden");
+    e.target.reset();
+  } catch (error) {
+    alert("❌ Error: " + error.message);
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.innerText = "Place Order";
+  }
 });
 
 const ordersModal = document.getElementById("orders-modal");
@@ -282,67 +385,67 @@ const trackPhoneInput = document.getElementById("track-phone-input");
 const customerOrdersList = document.getElementById("customer-orders-list");
 
 document.getElementById("my-orders-btn").onclick = () => {
-    ordersModal.classList.remove("hidden");
-    const saved = localStorage.getItem("GoNeed_user_phone");
-    if (saved) { trackPhoneInput.value = saved; loadUserOrders(saved); }
+  ordersModal.classList.remove("hidden");
+  const saved = localStorage.getItem("GoNeed_user_phone");
+  if (saved) { trackPhoneInput.value = saved; loadUserOrders(saved); }
 };
 
 document.getElementById("close-orders-modal").onclick = () => ordersModal.classList.add("hidden");
 
 document.getElementById("search-orders-btn").onclick = () => {
-    const phone = trackPhoneInput.value.trim();
-    if (phone.length === 10) { localStorage.setItem("GoNeed_user_phone", phone); loadUserOrders(phone); }
-    else alert("Enter valid 10-digit number");
+  const phone = trackPhoneInput.value.trim();
+  if (phone.length === 10) { localStorage.setItem("GoNeed_user_phone", phone); loadUserOrders(phone); }
+  else alert("Enter valid 10-digit number");
 };
 
 function loadUserOrders(phone) {
-    customerOrdersList.innerHTML = "<p>Loading...</p>";
-    onSnapshot(collection(db, "orders"), (snap) => {
-        let list = [];
-        snap.forEach(d => { if (d.data().customerPhone === phone) list.push({ id: d.id, ...d.data() }); });
-        if (list.length === 0) { customerOrdersList.innerHTML = "<p>No orders found.</p>"; return; }
-        list.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-        customerOrdersList.innerHTML = list.map(o => `
-            <div class="cust-order-card">
-                <div class="cust-order-top">
-                    <strong>#${o.id.slice(0, 6).toUpperCase()}</strong>
-                    <span class="live-status-pill ${o.status === 'Delivered' ? 'delivered' : ''}">${o.status}</span>
-                </div>
-                <p style="font-size:13px;">${o.items.map(i => i.name + ' x' + i.qty).join(', ')}</p>
-                <strong>Total: ₹${o.grandTotal}</strong>
-            </div>
-        `).join("");
-    });
+  customerOrdersList.innerHTML = "<p>Loading...</p>";
+  onSnapshot(collection(db, "orders"), (snap) => {
+    let list = [];
+    snap.forEach(d => { if (d.data().customerPhone === phone) list.push({ id: d.id, ...d.data() }); });
+    if (list.length === 0) { customerOrdersList.innerHTML = "<p>No orders found.</p>"; return; }
+    list.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+    customerOrdersList.innerHTML = list.map(o => `
+      <div class="cust-order-card">
+        <div class="cust-order-top">
+          <strong>#${o.id.slice(0, 6).toUpperCase()}</strong>
+          <span class="live-status-pill ${o.status === 'Delivered' ? 'delivered' : ''}">${o.status}</span>
+        </div>
+        <p style="font-size:13px;">${o.items.map(i => i.name + ' x' + i.qty).join(', ')}</p>
+        <strong>Total: ₹${o.grandTotal}</strong>
+      </div>
+    `).join("");
+  });
 }
 
 window.addEventListener("DOMContentLoaded", () => {
-    const savedProfile = JSON.parse(localStorage.getItem("GoNeed_profile") || "null");
-    if (savedProfile) {
-        document.getElementById("cust-name").value = savedProfile.name || "";
-        document.getElementById("cust-phone").value = savedProfile.phone || "";
-        document.getElementById("cust-address").value = savedProfile.address || "";
-    }
+  const savedProfile = JSON.parse(localStorage.getItem("GoNeed_profile") || "null");
+  if (savedProfile) {
+    document.getElementById("cust-name").value = savedProfile.name || "";
+    document.getElementById("cust-phone").value = savedProfile.phone || "";
+    document.getElementById("cust-address").value = savedProfile.address || "";
+  }
 });
 
 const gpsBtn = document.getElementById("get-gps-btn");
 const gpsInput = document.getElementById("cust-gps-link");
 
 gpsBtn.addEventListener("click", () => {
-    if (!navigator.geolocation) {
-        alert("GPS is not supported on your browser.");
-        return;
+  if (!navigator.geolocation) {
+    alert("GPS is not supported on your browser.");
+    return;
+  }
+  gpsBtn.innerText = "⏳ Fetching your exact location...";
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      gpsInput.value = pos.coords.latitude + "," + pos.coords.longitude;
+      gpsBtn.innerText = "✅ GPS Location Attached!";
+      gpsBtn.style.background = "#dcfce7";
+    },
+    () => {
+      gpsBtn.innerText = "❌ Location denied. Please type address clearly.";
     }
-    gpsBtn.innerText = "⏳ Fetching your exact location...";
-    navigator.geolocation.getCurrentPosition(
-        (pos) => {
-            gpsInput.value = pos.coords.latitude + "," + pos.coords.longitude;
-            gpsBtn.innerText = "✅ GPS Location Attached!";
-            gpsBtn.style.background = "#dcfce7";
-        },
-        () => {
-            gpsBtn.innerText = "❌ Location denied. Please type address clearly.";
-        }
-    );
+  );
 });
 
 const paymentSelect = document.getElementById("payment-method");
@@ -350,89 +453,77 @@ const upiBox = document.getElementById("upi-payment-box");
 const upiPayLink = document.getElementById("upi-pay-link");
 
 paymentSelect.addEventListener("change", () => {
-    renderCheckoutModal();
-    if (paymentSelect.value === "UPI Online") {
-        upiBox.classList.remove("hidden");
-        const amount = grandTotalEl.innerText.replace("₹", "");
-        const upiId = "piyushgaurav891@oksbi";
-        upiPayLink.href = `upi://pay?pa=${upiId}&pn=GoNeed&am=${amount}&cu=INR`;
-    } else {
-        upiBox.classList.add("hidden");
-    }
+  renderCheckoutModal();
+  if (paymentSelect.value === "UPI Online") {
+    upiBox.classList.remove("hidden");
+    const amount = grandTotalEl.innerText.replace("₹", "");
+    const upiId = "piyushgaurav891@oksbi";
+    upiPayLink.href = `upi://pay?pa=${upiId}&pn=GoNeed&am=${amount}&cu=INR`;
+  } else {
+    upiBox.classList.add("hidden");
+  }
 });
 
 let allShops = [...shopsData];
 
 onSnapshot(collection(db, "shops"), (snapshot) => {
-    let liveShops = [];
-    snapshot.forEach(docSnap => {
-        liveShops.push({ id: docSnap.id, ...docSnap.data() });
-    });
-    allShops = [...shopsData, ...liveShops];
+  let liveShops = [];
+  snapshot.forEach(docSnap => {
+    liveShops.push({ id: docSnap.id, ...docSnap.data() });
+  });
+  allShops = [...shopsData, ...liveShops];
+
+  const activeCat = (document.querySelector(".pill.active")?.getAttribute("data-cat") || "").toLowerCase();
+  if (activeCat.includes("grocer")) {
+    renderDirectGroceries(searchInput.value.toLowerCase().trim());
+  } else if (activeCat && activeCat !== "all") {
+    const rawCat = document.querySelector(".pill.active")?.getAttribute("data-cat");
+    renderShops(allShops.filter(s => s.category === rawCat));
+  } else {
     renderShops(allShops);
+  }
+});
+
+onSnapshot(collection(db, "groceries"), (snapshot) => {
+  allDirectGroceries = [];
+  snapshot.forEach(docSnap => {
+    allDirectGroceries.push({ id: docSnap.id, ...docSnap.data() });
+  });
+  const activeCat = (document.querySelector(".pill.active")?.getAttribute("data-cat") || "").toLowerCase();
+  if (activeCat.includes("grocer")) {
+    renderDirectGroceries(searchInput.value.toLowerCase().trim());
+  }
 });
 
 renderShops(shopsData);
 
-
-
-// === AUTO-SLIDING & TOUCH-SWIPE BANNER LOGIC ===
 (function initPromoSlider() {
-    const track = document.getElementById('banner-track');
-    const dots = document.querySelectorAll('.b-dot');
-    if (!track || !dots.length) return;
+  const track = document.getElementById('banner-track');
+  const dots = document.querySelectorAll('.b-dot');
+  if (!track || !dots.length) return;
 
-    let current = 0;
-    const goToSlide = (index) => {
-        const slides = track.querySelectorAll('.banner-slide');
-        if (!slides.length) return;
-        current = index % slides.length;
-        track.scrollTo({ left: slides[current].offsetLeft - track.offsetLeft, behavior: 'smooth' });
-        dots.forEach((d, i) => d.classList.toggle('active', i === current));
-    };
+  let current = 0;
+  const goToSlide = (index) => {
+    const slides = track.querySelectorAll('.banner-slide');
+    if (!slides.length) return;
+    current = index % slides.length;
+    track.scrollTo({ left: slides[current].offsetLeft - track.offsetLeft, behavior: 'smooth' });
+    dots.forEach((d, i) => d.classList.toggle('active', i === current));
+  };
 
-    let autoPlay = setInterval(() => goToSlide(current + 1), 3500);
+  let autoPlay = setInterval(() => goToSlide(current + 1), 3500);
 
-    track.addEventListener('touchstart', () => clearInterval(autoPlay), { passive: true });
-    track.addEventListener('scroll', () => {
-        const slideW = track.querySelector('.banner-slide')?.offsetWidth || 1;
-        const activeIdx = Math.round(track.scrollLeft / slideW);
-        dots.forEach((d, i) => d.classList.toggle('active', i === activeIdx));
-    }, { passive: true });
+  track.addEventListener('touchstart', () => clearInterval(autoPlay), { passive: true });
+  track.addEventListener('scroll', () => {
+    const slideW = track.querySelector('.banner-slide')?.offsetWidth || 1;
+    const activeIdx = Math.round(track.scrollLeft / slideW);
+    dots.forEach((d, i) => d.classList.toggle('active', i === activeIdx));
+  }, { passive: true });
 
-    dots.forEach((dot, i) => {
-        dot.addEventListener('click', () => {
-            clearInterval(autoPlay);
-            goToSlide(i);
-        });
+  dots.forEach((dot, i) => {
+    dot.addEventListener('click', () => {
+      clearInterval(autoPlay);
+      goToSlide(i);
     });
-})();
-
-// === GONEED 3-BANNER AUTO-SLIDE & TOUCH SWIPE ===
-(function () {
-    const track = document.getElementById('banner-track');
-    const dots = document.querySelectorAll('.b-dot');
-    if (!track || !dots.length) return;
-
-    let idx = 0;
-    const goSlide = (n) => {
-        const slides = track.querySelectorAll('.promo-slide');
-        if (!slides.length) return;
-        idx = n % slides.length;
-        track.scrollTo({ left: slides[idx].offsetLeft - track.offsetLeft, behavior: 'smooth' });
-        dots.forEach((d, i) => d.classList.toggle('active', i === idx));
-    };
-
-    let timer = setInterval(() => goSlide(idx + 1), 3500);
-    track.addEventListener('touchstart', () => clearInterval(timer), { passive: true });
-    track.addEventListener('scroll', () => {
-        const w = track.querySelector('.promo-slide')?.offsetWidth || 1;
-        const active = Math.round(track.scrollLeft / w);
-        dots.forEach((d, i) => d.classList.toggle('active', i === active));
-    }, { passive: true });
-
-    dots.forEach((dot, i) => dot.addEventListener('click', () => {
-        clearInterval(timer);
-        goSlide(i);
-    }));
+  });
 })();

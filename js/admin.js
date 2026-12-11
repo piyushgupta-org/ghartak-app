@@ -2,13 +2,13 @@
 const ADMIN_PIN = "1234"; 
 
 if (sessionStorage.getItem("isAdminLoggedIn") !== "true") {
-    const enteredPin = prompt("🔒 Enter Admin PIN:");
-    if (enteredPin === ADMIN_PIN) {
-        sessionStorage.setItem("isAdminLoggedIn", "true");
-    } else {
-        document.body.innerHTML = "<h2 style='text-align:center; margin-top:50px; color:red;'>❌ Wrong PIN</h2>";
-        throw new Error("Unauthorized");
-    }
+  const enteredPin = prompt("🔒 Enter Admin PIN:");
+  if (enteredPin === ADMIN_PIN) {
+    sessionStorage.setItem("isAdminLoggedIn", "true");
+  } else {
+    document.body.innerHTML = "<h2 style='text-align:center; margin-top:50px; color:red;'>❌ Wrong PIN</h2>";
+    throw new Error("Unauthorized");
+  }
 }
 
 import { db, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc } from "./firebase-config.js";
@@ -24,8 +24,8 @@ const orderAlarm = new Audio("ring.mp3");
 orderAlarm.loop = false;
 
 function playOrderRing() {
-    orderAlarm.currentTime = 0;
-    orderAlarm.play().catch(() => {});
+  orderAlarm.currentTime = 0;
+  orderAlarm.play().catch(() => {});
 }
 
 // 3. Date Filter Setup
@@ -35,153 +35,144 @@ dateFilterInput.value = todayStr;
 
 dateFilterInput.onchange = () => renderFilteredOrders();
 document.getElementById("today-orders-btn").onclick = () => {
-    dateFilterInput.value = todayStr;
-    renderFilteredOrders();
+  dateFilterInput.value = todayStr;
+  renderFilteredOrders();
 };
 
 // 4. Live Orders Listener
 onSnapshot(collection(db, "orders"), (snapshot) => {
-    let orders = [];
-    snapshot.forEach(docSnap => orders.push({ id: docSnap.id, ...docSnap.data() }));
-    orders.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+  let orders = [];
+  snapshot.forEach(docSnap => orders.push({ id: docSnap.id, ...docSnap.data() }));
+  orders.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
 
-    if (previousOrderCount !== null && orders.length > previousOrderCount) {
-        playOrderRing();
-    }
-    previousOrderCount = orders.length;
-    allOrdersCache = orders;
-    renderFilteredOrders();
+  if (previousOrderCount !== null && orders.length > previousOrderCount) {
+    playOrderRing();
+  }
+  previousOrderCount = orders.length;
+  allOrdersCache = orders;
+  renderFilteredOrders();
 });
 
 function renderFilteredOrders() {
-    const selectedDate = dateFilterInput.value;
-    const filtered = selectedDate
-        ? allOrdersCache.filter(o => o.timestamp && new Date(o.timestamp).toLocaleDateString('en-CA') === selectedDate)
-        : allOrdersCache;
+  const selectedDate = dateFilterInput.value;
+  const filtered = selectedDate
+    ? allOrdersCache.filter(o => o.timestamp && new Date(o.timestamp).toLocaleDateString('en-CA') === selectedDate)
+    : allOrdersCache;
 
-    ordersListEl.innerHTML = "";
-    totalOrdersEl.innerText = filtered.length;
-    pendingOrdersEl.innerText = filtered.filter(o => o.status !== "Delivered").length;
+  ordersListEl.innerHTML = "";
+  totalOrdersEl.innerText = filtered.length;
+  pendingOrdersEl.innerText = filtered.filter(o => o.status !== "Delivered").length;
 
-    if (filtered.length === 0) {
-        ordersListEl.innerHTML = `<p style="text-align:center; color:#64748b; padding:15px;">No orders for ${selectedDate}.</p>`;
-        return;
-    }
+  if (filtered.length === 0) {
+    ordersListEl.innerHTML = `<p style="text-align:center; color:#64748b; padding:15px;">No orders for ${selectedDate}.</p>`;
+    return;
+  }
 
-    filtered.forEach((order) => {
-        const dObj = order.timestamp ? new Date(order.timestamp) : null;
-        const timeStr = dObj ? dObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "";
-        const dateStr = dObj ? dObj.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : "";
+  filtered.forEach((order) => {
+    const dObj = order.timestamp ? new Date(order.timestamp) : null;
+    const timeStr = dObj ? dObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "";
+    const dateStr = dObj ? dObj.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : "";
 
-        const itemsHTML = order.items.map(item =>
-            `<div>• <strong>${item.shopName}:</strong> ${item.name} x ${item.qty} (₹${item.price * item.qty})</div>`
-        ).join("");
+    const itemsHTML = order.items.map(item =>
+      `<div>• <strong>${item.shopName}:</strong> ${item.name} x ${item.qty} (₹${item.price * item.qty})</div>`
+    ).join("");
 
-        const card = document.createElement("div");
-        card.className = `order-card ${order.status === "Delivered" ? "delivered" : ""}`;
-        card.innerHTML = `
-            <div class="order-top">
-                <div>
-                    <strong>Order #${order.id.slice(0, 6).toUpperCase()}</strong>
-                    <span style="display:block; font-size:12px; color:#475569;">🕒 ${dateStr}, ${timeStr}</span>
-                </div>
-                <span class="status-badge">${order.status} ${order.riderName ? `(${order.riderName} 🛵)` : ""}</span>
+    const card = document.createElement("div");
+    card.className = `order-card ${order.status === "Delivered" ? "delivered" : ""}`;
+    card.innerHTML = `
+      <div class="order-top">
+        <div>
+          <strong>Order #${order.id.slice(0, 6).toUpperCase()}</strong>
+          <span style="display:block; font-size:12px; color:#475569;">🕒 ${dateStr}, ${timeStr}</span>
+        </div>
+        <span class="status-badge">${order.status} ${order.riderName ? `(${order.riderName} 🛵)` : ""}</span>
+      </div>
+      <div class="customer-info">
+        <strong>Customer:</strong> ${order.customerName} <br>
+        <strong>Phone:</strong> ${order.customerPhone} <br>
+        <strong>Address:</strong> ${order.customerAddress}
+      </div>
+      <div class="items-box">
+        ${itemsHTML}
+        <hr style="margin: 6px 0; border: 0; border-top: 1px dashed #ccc;">
+        <strong>Grand Total: ₹${order.grandTotal}</strong> <br>
+        <span style="color: #059669; font-weight: bold;">Payment: ${order.paymentInfo || "COD"}</span>
+      </div>
+      <div class="order-actions">
+        <a href="tel:${order.customerPhone}" class="btn btn-call">📞 Call</a>
+        ${order.gpsLink ? `<a href="#" data-coords="${order.gpsLink}" class="btn map-link-btn" target="_blank" style="background:#f59e0b; color:#fff; text-decoration:none;">🗺️ Map</a>` : ""}
+        <button onclick="showPaymentQR('${order.grandTotal}', '${order.id}')" class="btn" style="background:#007bff; color:#fff; border:none; cursor:pointer;">📱 Show QR</button>
+        ${order.status === "Pending" ? `<button class="btn btn-dispatch" data-id="${order.id}">🛵 Dispatch</button>` : ""}
+        ${order.status !== "Delivered" ? `<button class="btn btn-deliver" data-id="${order.id}">✅ Deliver</button>` : ""}
+      </div>
+    `;
+    ordersListEl.appendChild(card);
+  });
 
-            </div>
-            <div class="customer-info">
-                <strong>Customer:</strong> ${order.customerName} <br>
-                <strong>Phone:</strong> ${order.customerPhone} <br>
-                <strong>Address:</strong> ${order.customerAddress}
-            </div>
-            <div class="items-box">
-                ${itemsHTML}
-                <hr style="margin: 6px 0; border: 0; border-top: 1px dashed #ccc;">
-                <strong>Grand Total: ₹${order.grandTotal}</strong> <br>
-                <span style="color: #059669; font-weight: bold;">Payment: ${order.paymentInfo || "COD"}</span>
-            </div>
-                       <div class="order-actions">
-                <a href="tel:${order.customerPhone}" class="btn btn-call">📞 Call</a>
-                ${order.gpsLink ? `<a href="#" data-coords="${order.gpsLink}" class="btn map-link-btn" target="_blank" style="background:#f59e0b; color:#fff; text-decoration:none;">🗺️ Map</a>` : ""}
-                <button onclick="showPaymentQR('${order.grandTotal}', '${order.id}')" class="btn" style="background:#007bff; color:#fff; border:none; cursor:pointer;">📱 Show QR</button>
-                ${order.status === "Pending" ? `<button class="btn btn-dispatch" data-id="${order.id}">🛵 Dispatch</button>` : ""}
-                ${order.status !== "Delivered" ? `<button class="btn btn-deliver" data-id="${order.id}">✅ Deliver</button>` : ""}
-            </div>
+  document.querySelectorAll(".map-link-btn").forEach(link => {
+    link.href = "https://" + "www." + "google." + "com/maps?q=" + link.getAttribute("data-coords");
+  });
 
-        `;
-        ordersListEl.appendChild(card);
-    });
+  document.querySelectorAll(".btn-dispatch").forEach(btn => {
+    btn.onclick = (e) => updateDoc(doc(db, "orders", e.target.getAttribute("data-id")), { status: "Out for Delivery" });
+  });
 
-    document.querySelectorAll(".map-link-btn").forEach(link => {
-        link.href = "https://" + "www." + "google." + "com/maps?q=" + link.getAttribute("data-coords");
-    });
-
-
-    document.querySelectorAll(".btn-dispatch").forEach(btn => {
-        btn.onclick = (e) => updateDoc(doc(db, "orders", e.target.getAttribute("data-id")), { status: "Out for Delivery" });
-    });
-
-    document.querySelectorAll(".btn-deliver").forEach(btn => {
-        btn.onclick = (e) => updateDoc(doc(db, "orders", e.target.getAttribute("data-id")), { status: "Delivered" });
-    });
+  document.querySelectorAll(".btn-deliver").forEach(btn => {
+    btn.onclick = (e) => updateDoc(doc(db, "orders", e.target.getAttribute("data-id")), { status: "Delivered" });
+  });
 }
+
 // 5. Upload Image to Cloudinary
 async function uploadToCloudinary(file) {
-    const cloudName = "nrexclzu";
-    const uploadPreset = "goneed_preset";
-    const url = "https://" + "api.cloudinary." + `com/v1_1/${cloudName}/image/upload`;
+  const cloudName = "nrexclzu";
+  const uploadPreset = "goneed_preset";
+  const url = "https://" + "api.cloudinary." + `com/v1_1/${cloudName}/image/upload`;
 
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("upload_preset", uploadPreset);
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("upload_preset", uploadPreset);
 
-    const response = await fetch(url, {
-        method: "POST",
-        body: formData
-    });
+  const response = await fetch(url, { method: "POST", body: formData });
+  if (!response.ok) throw new Error("Image upload failed");
 
-    if (!response.ok) {
-        throw new Error("Image upload failed");
-    }
-
-    const data = await response.json();
-    return data.secure_url;
+  const data = await response.json();
+  return data.secure_url;
 }
-
 // 6. Add New Shop Form
 document.getElementById("add-shop-form").onsubmit = async (e) => {
-    e.preventDefault();
-    const btn = e.target.querySelector("button[type='submit']");
-    btn.disabled = true;
-    btn.innerText = "⏳ Uploading...";
+  e.preventDefault();
+  const btn = e.target.querySelector("button[type='submit']");
+  btn.disabled = true;
+  btn.innerText = "⏳ Uploading...";
 
-    try {
-        const name = document.getElementById("new-shop-name").value.trim();
-        const category = document.getElementById("new-shop-cat").value;
-        const deliveryTime = document.getElementById("new-shop-time").value.trim();
-        const fileInput = document.getElementById("new-shop-file");
-        const rawMenu = document.getElementById("new-shop-menu").value.trim();
+  try {
+    const name = document.getElementById("new-shop-name").value.trim();
+    const category = document.getElementById("new-shop-cat").value;
+    const deliveryTime = document.getElementById("new-shop-time").value.trim();
+    const fileInput = document.getElementById("new-shop-file");
+    const rawMenu = document.getElementById("new-shop-menu").value.trim();
 
-        const compressedPhoto = await uploadToCloudinary(fileInput.files[0]);
+    const compressedPhoto = await uploadToCloudinary(fileInput.files[0]);
 
-        const menu = rawMenu.split("\n").map((line, index) => {
-            const parts = line.split("-");
-            const itemName = parts[0] ? parts[0].trim() : "Item";
-            const itemPrice = parts[1] ? parseInt(parts[1].trim()) : 50;
-            return { id: "item_" + Date.now() + "_" + index, name: itemName, price: itemPrice };
-        });
+    const menu = rawMenu.split("\n").map((line, index) => {
+      const parts = line.split("-");
+      const itemName = parts[0] ? parts[0].trim() : "Item";
+      const itemPrice = parts[1] ? parseInt(parts[1].trim()) : 50;
+      return { id: "item_" + Date.now() + "_" + index, name: itemName, price: itemPrice };
+    });
 
-        await addDoc(collection(db, "shops"), {
-            name, category, deliveryTime, image: compressedPhoto, rating: "4.5", menu
-        });
+    await addDoc(collection(db, "shops"), {
+      name, category, deliveryTime, image: compressedPhoto, rating: "4.5", menu
+    });
 
-        alert("✅ Shop Published Live!");
-        e.target.reset();
-    } catch (err) {
-        alert("❌ Error: " + err.message);
-    } finally {
-        btn.disabled = false;
-        btn.innerText = "🚀 Save & Publish Shop";
-    }
+    alert("✅ Shop Published Live!");
+    e.target.reset();
+  } catch (err) {
+    alert("❌ Error: " + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerText = "🚀 Save & Publish Shop";
+  }
 };
 
 // 7. Manage, Edit & Delete Shops
@@ -189,72 +180,69 @@ const manageShopsEl = document.getElementById("manage-shops-list");
 let liveShopsMap = {};
 
 onSnapshot(collection(db, "shops"), (snapshot) => {
-    manageShopsEl.innerHTML = "";
-    liveShopsMap = {};
+  manageShopsEl.innerHTML = "";
+  liveShopsMap = {};
 
-    if (snapshot.empty) {
-        manageShopsEl.innerHTML = "<p style='font-size:13px; color:#64748b;'>No shops added yet.</p>";
-        return;
-    }
+  if (snapshot.empty) {
+    manageShopsEl.innerHTML = "<p style='font-size:13px; color:#64748b;'>No shops added yet.</p>";
+    return;
+  }
 
-    snapshot.forEach(docSnap => {
-        const shop = { id: docSnap.id, ...docSnap.data() };
-        liveShopsMap[shop.id] = shop;
+  snapshot.forEach(docSnap => {
+    const shop = { id: docSnap.id, ...docSnap.data() };
+    liveShopsMap[shop.id] = shop;
 
-        const row = document.createElement("div");
-        row.style = "display:flex; justify-content:space-between; align-items:center; padding:10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px;";
-        row.innerHTML = `
-            <div>
-                <strong style="font-size:14px;">${shop.name}</strong>
-                <span style="display:block; font-size:12px; color:#64748b;">${shop.category} • ${shop.menu.length} items</span>
-            </div>
-            <div style="display:flex; gap:6px;">
-                <button onclick="editShopMenu('${shop.id}')" class="btn" style="background:#0284c7; color:#fff; padding:6px 10px; font-size:12px;">✏️ Edit</button>
-                <button onclick="removeShop('${shop.id}')" class="btn" style="background:#ef4444; color:#fff; padding:6px 10px; font-size:12px;">🗑️</button>
-            </div>
-        `;
-        manageShopsEl.appendChild(row);
-    });
+    const row = document.createElement("div");
+    row.style = "display:flex; justify-content:space-between; align-items:center; padding:10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px;";
+    row.innerHTML = `
+      <div>
+        <strong style="font-size:14px;">${shop.name}</strong>
+        <span style="display:block; font-size:12px; color:#64748b;">${shop.category} • ${shop.menu.length} items</span>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button onclick="editShopMenu('${shop.id}')" class="btn" style="background:#0284c7; color:#fff; padding:6px 10px; font-size:12px;">✏️ Edit</button>
+        <button onclick="removeShop('${shop.id}')" class="btn" style="background:#ef4444; color:#fff; padding:6px 10px; font-size:12px;">🗑️</button>
+      </div>
+    `;
+    manageShopsEl.appendChild(row);
+  });
 });
 
 window.editShopMenu = async (shopId) => {
-    const shop = liveShopsMap[shopId];
-    const newName = prompt("Edit Shop Name:", shop.name);
-    if (!newName) return;
+  const shop = liveShopsMap[shopId];
+  const newName = prompt("Edit Shop Name:", shop.name);
+  if (!newName) return;
 
-    const currentMenuText = shop.menu.map(m => `${m.name} - ${m.price}`).join("\n");
-    const updatedMenuText = prompt("Edit Menu (Item - Price):", currentMenuText);
-    if (!updatedMenuText) return;
+  const currentMenuText = shop.menu.map(m => `${m.name} - ${m.price}`).join("\n");
+  const updatedMenuText = prompt("Edit Menu (Item - Price):", currentMenuText);
+  if (!updatedMenuText) return;
 
-    const updatedMenu = updatedMenuText.split("\n").map((line, index) => {
-        const parts = line.split("-");
-        return { id: "item_" + Date.now() + "_" + index, name: parts[0].trim(), price: parseInt(parts[1].trim()) || 50 };
-    });
+  const updatedMenu = updatedMenuText.split("\n").map((line, index) => {
+    const parts = line.split("-");
+    return { id: "item_" + Date.now() + "_" + index, name: parts[0].trim(), price: parseInt(parts[1].trim()) || 50 };
+  });
 
-    await updateDoc(doc(db, "shops", shopId), { name: newName.trim(), menu: updatedMenu });
-    alert("✅ Shop Updated!");
+  await updateDoc(doc(db, "shops", shopId), { name: newName.trim(), menu: updatedMenu });
+  alert("✅ Shop Updated!");
 };
 
 window.removeShop = async (shopId) => {
-    if (confirm("Delete this shop?")) {
-        await deleteDoc(doc(db, "shops", shopId));
-    }
+  if (confirm("Delete this shop?")) {
+    await deleteDoc(doc(db, "shops", shopId));
+  }
 };
+
 window.showPaymentQR = function(amount, orderId) {
-  const adminUpiId = "piyushgaurav891@oksbi"; // यहाँ अपनी असली UPI ID लिखें
+  const adminUpiId = "piyushgaurav891@oksbi";
   const payeeName = "GoNeed Delivery";
-  
   const upiUrl = `upi://pay?pa=${adminUpiId}&pn=${encodeURIComponent(payeeName)}&am=${amount}&cu=INR&tn=Order_${orderId}`;
   const qrApi = "https://" + "api.qrserver." + "com/v1/create-qr-code/?size=200x200&data=";
-  
+
   document.getElementById("qrAmountText").innerText = `Amount: ₹${amount}`;
   document.getElementById("qrcode").innerHTML = `<img src="${qrApi + encodeURIComponent(upiUrl)}" alt="UPI QR" style="width:200px; height:200px;" />`;
-  
   document.getElementById("qrModal").style.display = "flex";
 };
-
-
-// --- Riders Approval & Management Logic ---
+// 8. Riders Approval & Management Logic
 window.updateRiderStatus = async function(id, newStatus) {
   await updateDoc(doc(db, "riders", id), { status: newStatus });
 };
@@ -290,3 +278,72 @@ onSnapshot(collection(db, "riders"), (snapshot) => {
 
   if (listEl.innerHTML === "") listEl.innerHTML = "<p style='color:#666;'>No riders registered yet.</p>";
 });
+
+// 9. Direct Groceries Management (Blinkit Style)
+const addGroceryForm = document.getElementById("add-grocery-form");
+const manageGroceriesEl = document.getElementById("manage-groceries-list");
+
+if (addGroceryForm) {
+  addGroceryForm.onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = e.target.querySelector("button[type='submit']");
+    btn.disabled = true;
+    btn.innerText = "⏳ Uploading...";
+
+    try {
+      const name = document.getElementById("g-item-name").value.trim();
+      const weight = document.getElementById("g-item-weight").value.trim();
+      const price = parseInt(document.getElementById("g-item-price").value);
+      const mrp = parseInt(document.getElementById("g-item-mrp").value);
+      const file = document.getElementById("g-item-file").files[0];
+
+      const imageUrl = await uploadToCloudinary(file);
+
+      await addDoc(collection(db, "groceries"), {
+        name, weight, price, mrp, image: imageUrl,
+        shopName: "GoNeed Daily Mart", deliveryTime: "20 mins", createdAt: Date.now()
+      });
+
+      alert("✅ Grocery Item Added Live!");
+      e.target.reset();
+    } catch (err) {
+      alert("❌ Error: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "🚀 Add Grocery Item";
+    }
+  };
+}
+
+if (manageGroceriesEl) {
+  onSnapshot(collection(db, "groceries"), (snapshot) => {
+    manageGroceriesEl.innerHTML = "";
+    if (snapshot.empty) {
+      manageGroceriesEl.innerHTML = "<p style='font-size:13px; color:#64748b;'>No direct grocery items added yet.</p>";
+      return;
+    }
+
+    snapshot.forEach(docSnap => {
+      const item = { id: docSnap.id, ...docSnap.data() };
+      const row = document.createElement("div");
+      row.style = "display:flex; justify-content:space-between; align-items:center; padding:10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px;";
+      row.innerHTML = `
+        <div style="display:flex; align-items:center; gap:10px;">
+          <img src="${item.image}" style="width:40px; height:40px; object-fit:contain; border-radius:6px; background:#fff; border:1px solid #e2e8f0;">
+          <div>
+            <strong style="font-size:14px;">${item.name} (${item.weight})</strong>
+            <div style="font-size:12px; color:#059669; font-weight:700;">₹${item.price} <del style="color:#94a3b8; font-weight:400;">₹${item.mrp}</del></div>
+          </div>
+        </div>
+        <button onclick="deleteGroceryItem('${item.id}')" class="btn" style="background:#ef4444; color:#fff; padding:6px 10px;">🗑️</button>
+      `;
+      manageGroceriesEl.appendChild(row);
+    });
+  });
+}
+
+window.deleteGroceryItem = async (id) => {
+  if (confirm("Delete this grocery item?")) {
+    await deleteDoc(doc(db, "groceries", id));
+  }
+};
