@@ -374,35 +374,6 @@ onSnapshot(collection(db, "shops"), (snapshot) => {
 
 renderShops(shopsData);
 
-// Direct APK Install Banner Logic
-(function () {
-    const isInsideApp = window.matchMedia('(display-mode: standalone)').matches ||
-                        window.navigator.standalone === true ||
-                        document.referrer.startsWith('android-app://');
-    if (isInsideApp) return;
-
-    const banner = document.createElement("div");
-    banner.id = "gn-apk-banner";
-    banner.innerHTML = `
-        <div style="display:flex; align-items:center; gap:10px;">
-            <img src="icon.png" alt="GoNeed" style="width:36px; height:36px; border-radius:8px; background:#ffffff;">
-            <div>
-                <div style="font-size:14px; font-weight:700; color:#ffffff;">Install GoNeed App</div>
-                <div style="font-size:11px; color:#d1fae5;">Fast ordering &amp; live tracking</div>
-            </div>
-        </div>
-        <div style="display:flex; align-items:center; gap:8px;">
-            <a href="GoNeed.apk" download="GoNeed.apk" style="background:#facc15; color:#083b27; text-decoration:none; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:800;">Install</a>
-            <button type="button" id="gn-close-apk" style="background:transparent; border:none; color:#ffffff; font-size:16px; cursor:pointer; padding:4px;">✕</button>
-        </div>
-    `;
-    banner.style.cssText = "position:fixed; bottom:18px; left:14px; right:14px; max-width:450px; margin:0 auto; background:#083b27; color:#ffffff; padding:12px 16px; border-radius:14px; box-shadow:0 10px 25px rgba(0,0,0,0.35); z-index:99999; display:flex; align-items:center; justify-content:space-between; font-family:sans-serif;";
-    document.body.appendChild(banner);
-
-    document.getElementById("gn-close-apk").onclick = function () {
-        banner.remove();
-    };
-})();
 
 
 // === AUTO-SLIDING & TOUCH-SWIPE BANNER LOGIC ===
