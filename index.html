@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>GoNeed - Delivering Happiness</title>
   <link rel="stylesheet" href="css/style.css">
-     <style>
+       <style>
     * { box-sizing: border-box; }
     .grocery-grid {
       display: grid !important;
@@ -26,20 +26,25 @@
     }
     .g-img-box {
       width: 100% !important;
-      height: 135px !important;
-      background: #f8fafc;
+      aspect-ratio: 1 / 1 !important;
+      background: #ffffff !important;
+      border: 1px solid #f1f5f9;
       border-radius: 10px;
-      overflow: hidden;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 6px !important;
       margin-bottom: 8px;
-      padding: 0 !important;
+      overflow: hidden;
     }
     .g-img-box img {
       width: 100% !important;
       height: 100% !important;
-      object-fit: cover !important;
+      object-fit: contain !important;
       display: block !important;
     }
   </style>
+
 
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="icon.png">
