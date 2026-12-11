@@ -180,7 +180,6 @@
 </div>
 
 <script>
-  let gnDeferredPrompt = null;
   const gnPopup = document.getElementById("gn-install-popup");
   const gnInstallBtn = document.getElementById("gn-install-btn");
 
@@ -188,38 +187,16 @@
     gnPopup.style.display = "none";
   }
 
-  window.addEventListener("beforeinstallprompt", (e) => {
-    e.preventDefault();
-    gnDeferredPrompt = e;
-    gnPopup.style.display = "flex";
-  });
-
-  function downloadGoNeedApk() {
+  gnInstallBtn.addEventListener("click", () => {
     const link = document.createElement("a");
     link.href = "GoNeed.apk";
     link.download = "GoNeed.apk";
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-  }
-
-  gnInstallBtn.addEventListener("click", async () => {
-    if (gnDeferredPrompt) {
-      gnDeferredPrompt.prompt();
-      const { outcome } = await gnDeferredPrompt.userChoice;
-      if (outcome === "accepted") {
-        gnPopup.style.display = "none";
-      }
-      gnDeferredPrompt = null;
-    } else {
-      downloadGoNeedApk();
-    }
-  });
-
-  window.addEventListener("appinstalled", () => {
-    gnPopup.style.display = "none";
   });
 </script>
+
 
 
 
