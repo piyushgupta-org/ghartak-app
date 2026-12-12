@@ -35,6 +35,8 @@
     <aside class="sidebar">
       <button class="nav-item active" onclick="switchAdminTab('orders-tab', this)">📦 Live Orders</button>
       <button class="nav-item" onclick="switchAdminTab('groceries-tab', this)">🛒 Direct Groceries</button>
+            <button class="nav-item" onclick="switchAdminTab('pharmacy-tab', this)">💊 Pharmacy</button>
+
       <button class="nav-item" onclick="switchAdminTab('add-shop-tab', this)">➕ Add New Shop</button>
       <button class="nav-item" onclick="switchAdminTab('manage-shops-tab', this)">🏪 Manage Shops</button>
       <button class="nav-item" onclick="switchAdminTab('riders-tab', this)">🛵 Manage Riders</button>
@@ -93,6 +95,38 @@
           </div>
         </div>
       </div>
+
+
+            <div id="pharmacy-tab" class="tab-section">
+        <div style="background:#fff; padding:18px; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,0.06); margin-bottom:18px;">
+          <h3 style="font-size:16px; margin-bottom:12px; color:#0f172a;">💊 Add Pharmacy Essential Item</h3>
+          <form id="add-pharmacy-form" style="display:flex; flex-direction:column; gap:10px;">
+            <input type="text" id="p-item-name" placeholder="Product Name (e.g. Dettol Antiseptic Liquid)" required style="padding:10px; border:1px solid #cbd5e1; border-radius:8px;">
+            <select id="p-item-cat" required style="padding:10px; border:1px solid #cbd5e1; border-radius:8px; background:#ffffff;">
+              <option value="First Aid">🩹 First Aid</option>
+              <option value="Baby Care">👶 Baby Care</option>
+              <option value="ORS & Energy">⚡ ORS &amp; Energy</option>
+              <option value="Devices">🩺 Devices</option>
+              <option value="Hygiene">🧴 Hygiene</option>
+            </select>
+            <input type="text" id="p-item-weight" placeholder="Pack Size (e.g. 250 ml, 10 Tabs, 1 Unit)" required style="padding:10px; border:1px solid #cbd5e1; border-radius:8px;">
+            <input type="text" id="p-item-subtitle" placeholder="Brand or Use (e.g. Reckitt • Antiseptic & Disinfectant)" style="padding:10px; border:1px solid #cbd5e1; border-radius:8px;">
+            <input type="number" id="p-item-price" placeholder="Selling Price (₹)" required style="padding:10px; border:1px solid #cbd5e1; border-radius:8px;">
+            <input type="number" id="p-item-mrp" placeholder="MRP (₹)" required style="padding:10px; border:1px solid #cbd5e1; border-radius:8px;">
+            <label style="font-size:13px; font-weight:600; color:#475569;">📸 Select Product Photo:</label>
+            <input type="file" id="p-item-file" accept="image/*" required style="padding:8px; border:1px dashed #0284c7; border-radius:8px; background:#f0f9ff;">
+            <button type="submit" class="btn btn-deliver" style="padding:12px; font-size:14px; background:#0284c7;">🚀 Add Pharmacy Item</button>
+          </form>
+        </div>
+
+        <div style="background:#fff; padding:18px; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,0.06);">
+          <h3 style="font-size:16px; margin-bottom:12px; color:#0f172a;">📋 Live Pharmacy Items</h3>
+          <div id="manage-pharmacy-list" style="display:flex; flex-direction:column; gap:10px;">
+            <p style="font-size:13px; color:#64748b;">Loading pharmacy items...</p>
+          </div>
+        </div>
+      </div>
+
 
 
       <div id="add-shop-tab" class="tab-section">

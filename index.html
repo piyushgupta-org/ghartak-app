@@ -209,7 +209,7 @@
       </button>
       <button type="button" class="pill cat-card" data-cat="Medicines">
         <span class="cat-emoji">💊</span>
-        <strong>Medicines</strong>
+        <strong>Pharmacy</strong>
         <small>Health &amp; Care</small>
       </button>
     </div>
@@ -253,6 +253,58 @@
         </aside>
         <div id="direct-groceries-list" class="grocery-grid blinkit-main-grid"></div>
       </div>
+    </div>
+
+
+        <div id="direct-pharmacy-box" class="hidden">
+      <!-- Prescription Upload Banner -->
+      <div class="ph-rx-card">
+        <div class="ph-rx-top">
+          <div class="ph-rx-icon">📋</div>
+          <div class="ph-rx-text">
+            <h4>Order via Prescription</h4>
+            <p>Upload doctor's prescription on WhatsApp. We'll arrange medicines.</p>
+          </div>
+          <a href="https://wa.me:" target="_blank" class="ph-rx-btn">💬 Upload</a>
+        </div>
+        <div class="ph-rx-foot">✅ Verification by Registered Pharmacist</div>
+      </div>
+
+      <!-- 6 Icon-Box Category Grid -->
+      <div class="ph-cat-grid" id="pharmacy-subcats">
+        <button type="button" class="ph-cat-box active" data-phcat="All">
+          <span class="ph-cat-ico">➕</span>
+          <span class="ph-cat-lbl">All Items</span>
+        </button>
+        <button type="button" class="ph-cat-box" data-phcat="First Aid">
+          <span class="ph-cat-ico">🩹</span>
+          <span class="ph-cat-lbl">First Aid</span>
+        </button>
+        <button type="button" class="ph-cat-box" data-phcat="Baby Care">
+          <span class="ph-cat-ico">👶</span>
+          <span class="ph-cat-lbl">Baby Care</span>
+        </button>
+        <button type="button" class="ph-cat-box" data-phcat="ORS & Energy">
+          <span class="ph-cat-ico">⚡</span>
+          <span class="ph-cat-lbl">ORS &amp; Energy</span>
+        </button>
+        <button type="button" class="ph-cat-box" data-phcat="Devices">
+          <span class="ph-cat-ico">🩺</span>
+          <span class="ph-cat-lbl">Devices</span>
+        </button>
+        <button type="button" class="ph-cat-box" data-phcat="Hygiene">
+          <span class="ph-cat-ico">🧴</span>
+          <span class="ph-cat-lbl">Hygiene</span>
+        </button>
+      </div>
+
+      <div class="grocery-top-bar" style="margin-top:12px;">
+        <h3>Pharmacy Essentials</h3>
+        <span id="pharmacy-items-count">0 Items</span>
+      </div>
+
+      <!-- Horizontal Clinical List -->
+      <div id="direct-pharmacy-list" class="ph-items-list"></div>
     </div>
 
   </main>
