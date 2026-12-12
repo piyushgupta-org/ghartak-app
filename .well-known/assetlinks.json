@@ -12,7 +12,7 @@
     "target": {
       "namespace": "android_app",
       "package_name": "app.vercel.goneed.rider",
-      "sha256_cert_fingerprints": ["A2:C5:69:44:A6:E5:7E:10:EA:D9:1B:59:90:DE:4E:3A:71:E2:C8:EC:38:9B:6D:FE:82:16:4A:98:C0:70:5F:0F"]
+      "sha256_cert_fingerprints": ["19:9E:F1:ED:84:BE:D0:36:FA:A2:5B:D5:73:86:A8:1F:03:E1:B9:53:E3:E0:58:81:C1:EA:BC:0B:26:AE:2E:3F"]
     }
   }
 ]
