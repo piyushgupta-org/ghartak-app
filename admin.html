@@ -115,14 +115,34 @@
           </form>
         </div>
       </div>
-      <div id="manage-shops-tab" class="tab-section">
-        <div style="background:#fff; padding:18px; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,0.06);">
-          <h3 style="font-size:16px; margin-bottom:12px; color:#0f172a;">🏪 Manage & Edit Existing Shops</h3>
+     
+            <div id="manage-shops-tab" class="tab-section">
+        <div style="background:#fff; padding:18px; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,0.06); margin-bottom:18px;">
+          <h3 style="font-size:16px; margin-bottom:12px; color:#0f172a;">🏪 Manage &amp; Edit Existing Shops</h3>
           <div id="manage-shops-list" style="display:flex; flex-direction:column; gap:10px;">
             <p style="font-size:13px; color:#64748b;">Loading shops...</p>
           </div>
         </div>
+
+        <div style="background:#fff; padding:18px; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,0.06);">
+          <h3 style="font-size:16px; margin-bottom:6px; color:#0f172a;">📸 Add Zomato-Style Dish Photo &amp; Details</h3>
+          <p style="font-size:12px; color:#64748b; margin-bottom:12px;">Select a shop and dish to upload its photo and short description:</p>
+          <form id="dish-photo-form" style="display:flex; flex-direction:column; gap:10px;">
+            <select id="dp-shop-select" required style="padding:10px; border:1px solid #cbd5e1; border-radius:8px; background:#fff;">
+              <option value="">-- Select Shop --</option>
+            </select>
+            <select id="dp-item-select" required style="padding:10px; border:1px solid #cbd5e1; border-radius:8px; background:#fff;">
+              <option value="">-- Select Dish Item --</option>
+            </select>
+            <input type="text" id="dp-item-desc" placeholder="Short Description (e.g. Fresh cottage cheese in rich gravy)" style="padding:10px; border:1px solid #cbd5e1; border-radius:8px;">
+            <input type="text" id="dp-item-tag" placeholder="Optional Tag (e.g. Best Seller, Chef Special)" style="padding:10px; border:1px solid #cbd5e1; border-radius:8px;">
+            <label style="font-size:13px; font-weight:600; color:#475569;">📷 Upload Dish Photo:</label>
+            <input type="file" id="dp-item-file" accept="image/*" style="padding:8px; border:1px dashed #16a34a; border-radius:8px; background:#f0fdf4;">
+            <button type="submit" class="btn btn-deliver" style="padding:12px; font-size:14px;">💾 Save Dish Photo &amp; Details</button>
+          </form>
+        </div>
       </div>
+
 
       <div id="riders-tab" class="tab-section" style="padding: 20px;">
         <h2>🛵 Rider Partner Requests & List</h2>
