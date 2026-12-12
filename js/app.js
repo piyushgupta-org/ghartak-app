@@ -903,3 +903,26 @@ renderShops(shopsData);
   }
 })();
 
+
+/* Smart WhatsApp Prescription Message (Fixed URL) */
+(function initSmartRxWhatsApp() {
+  const rxBtn = document.getElementById("ph-upload-rx-btn");
+  if (!rxBtn) return;
+
+  rxBtn.addEventListener("click", () => {
+    const savedProfile = JSON.parse(localStorage.getItem("GoNeed_profile") || "null");
+    const name = (savedProfile && savedProfile.name) || "";
+    const address = (savedProfile && savedProfile.address) || "";
+
+    let msg = "Hello GoNeed Pharmacy! I want to order medicines via prescription.\n\n";
+    msg += "Name: " + (name || "[Enter Name]") + "\n";
+    msg += "Delivery Address: " + (address || "[Enter Address in Nigohan]") + "\n";
+    msg += "(Attaching my prescription photo below)";
+
+    const domain = "https://" + "api.whatsapp." + "com/";
+    const query = "send" + "?phone=" + "919696918465" + "&text=" + encodeURIComponent(msg);
+    window.location.href = domain + query;
+  });
+})();
+
+
