@@ -133,15 +133,21 @@
 <body>
   <header class="app-header">
     <div class="header-inner">
-      <div class="header-top">
+            <div class="header-top">
         <div class="brand-box">
           <div class="brand-logo-wrap">
             <img src="logo.png" alt="GoNeed Delivering Happiness" class="header-logo-img">
             <p class="location-text">Nigohan • 20 mins delivery</p>
           </div>
         </div>
-        <button id="my-orders-btn" class="admin-link-btn">My Orders 📦</button>
+        <button id="my-orders-btn" style="display:none;">My Orders</button>
+        <button type="button" id="header-profile-btn" class="header-profile-btn" title="My Profile">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22">
+            <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+          </svg>
+        </button>
       </div>
+
       <div class="search-box">
         <span class="search-icon">🔍</span>
         <input type="text" id="search-input" placeholder="Search food, groceries, medicines, or shops...">
@@ -230,6 +236,79 @@
     <div id="menu-list" class="menu-list"></div>
   </section>
 
+   <!-- Zomato-Style Clean Customer Profile Page -->
+  <section id="profile-view" class="container hidden">
+    <div class="zp-top-bar">
+      <button type="button" id="back-from-profile" class="zp-back-arrow" title="Back">←</button>
+      <h2 class="zp-page-title">My Profile</h2>
+      <span style="width:32px;"></span>
+    </div>
+
+    <!-- User Summary Card -->
+    <div class="zp-card zp-user-card">
+      <div class="zp-avatar" id="profile-avatar-letter">G</div>
+      <div class="zp-user-info">
+        <h3 id="profile-display-name">GoNeed Customer</h3>
+        <p id="profile-display-phone">Add your mobile number below</p>
+        <span class="zp-loc-pill">Nigohan, Lucknow</span>
+      </div>
+      <button type="button" id="zp-edit-focus-btn" class="zp-edit-link">Edit</button>
+    </div>
+
+    <!-- Two Quick Action Buttons -->
+    <div class="zp-action-row">
+      <button type="button" id="prof-quick-orders" class="zp-action-pill">
+        <span class="zp-pill-icon">🧾</span>
+        <span>Your Orders</span>
+      </button>
+      <button type="button" id="prof-quick-address" class="zp-action-pill">
+        <span class="zp-pill-icon">📍</span>
+        <span>Saved Address</span>
+      </button>
+    </div>
+
+    <!-- Delivery Details Form Card -->
+    <div class="zp-card">
+      <h3 class="zp-sec-title">Delivery Details</h3>
+      <form id="profile-save-form" class="zp-form">
+        <div class="zp-field-box">
+          <label for="prof-name">Full Name</label>
+          <input type="text" id="prof-name" placeholder="Enter your full name" required>
+        </div>
+
+        <div class="zp-field-box">
+          <label for="prof-phone">Mobile Number</label>
+          <input type="tel" id="prof-phone" placeholder="10-digit mobile number" maxlength="10" pattern="[0-9]{10}" required>
+        </div>
+
+        <div class="zp-field-box">
+          <label for="prof-address">Delivery Address</label>
+          <textarea id="prof-address" placeholder="Near Main Market, Nigohan, Lucknow" rows="2" required></textarea>
+        </div>
+
+        <button type="submit" class="zp-save-btn">Save Profile</button>
+      </form>
+    </div>
+
+    <!-- Help & Support Card -->
+    <div class="zp-card" style="margin-bottom:24px;">
+      <h3 class="zp-sec-title">Help &amp; Support</h3>
+      <div class="zp-support-row">
+        <div>
+          <strong style="display:block; font-size:14px; color:#0f172a;">GoNeed Customer Care</strong>
+          <span style="font-size:13px; color:#64748b;">+91 9696918465</span>
+        </div>
+        <span style="color:#94a3b8; font-size:18px;">›</span>
+      </div>
+      <div class="zp-support-btns">
+        <a href="tel:+919696918465" class="zp-btn-outline">📞 Call Support</a>
+        <a href="https://wa.me" target="_blank" class="zp-btn-wa">💬 WhatsApp</a>
+      </div>
+    </div>
+  </section>
+
+
+
   <div id="floating-cart" class="floating-cart hidden">
     <div class="cart-info-left">
       <span id="cart-count" class="cart-badge">0 Items</span>
@@ -288,6 +367,9 @@
       <div id="customer-orders-list" class="checkout-items-list" style="margin-top:15px;"></div>
     </div>
   </div>
+
+    
+
 
     <!-- 3-Tab Bottom Navigation Bar -->
   <nav class="gn-bottom-nav" id="gn-bottom-nav">
