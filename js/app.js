@@ -1,5 +1,58 @@
 import { db, collection, addDoc, onSnapshot } from "./firebase-config.js";
 
+/* Silent Mobile Back Button Navigation Manager */
+window.GoNeedNav = (function () {
+  let navStack = [];
+  let isHandlingPopState = false;
+
+  function push(stepName, closeFn) {
+    if (isHandlingPopState) return;
+    const existingIdx = navStack.findIndex(item => item.name === stepName);
+    if (existingIdx !== -1) {
+      navStack[existingIdx].close = closeFn;
+      return;
+    }
+    navStack.push({ name: stepName, close: closeFn });
+    window.history.pushState({ gnStep: stepName }, "");
+  }
+
+  function popUI(stepName) {
+    if (isHandlingPopState) return;
+    const idx = navStack.findIndex(item => item.name === stepName);
+    if (idx !== -1) {
+      navStack.splice(idx, 1);
+      if (window.history.state && window.history.state.gnStep) {
+        isHandlingPopState = true;
+        window.history.back();
+        setTimeout(() => { isHandlingPopState = false; }, 60);
+      }
+    }
+  }
+
+  function resetToHome() {
+    navStack = [];
+    if (window.history.state && window.history.state.gnStep) {
+      isHandlingPopState = true;
+      window.history.back();
+      setTimeout(() => { isHandlingPopState = false; }, 60);
+    }
+  }
+
+  window.addEventListener("popstate", () => {
+    if (isHandlingPopState) return;
+    if (navStack.length > 0) {
+      isHandlingPopState = true;
+      const lastStep = navStack.pop();
+      if (typeof lastStep.close === "function") {
+        lastStep.close();
+      }
+      setTimeout(() => { isHandlingPopState = false; }, 60);
+    }
+  });
+
+  return { push, popUI, resetToHome };
+})();
+
 let cart = {};
 let currentShop = null;
 let allDirectGroceries = [];
@@ -23,6 +76,36 @@ const checkoutModal = document.getElementById("checkout-modal");
 const checkoutItemsEl = document.getElementById("checkout-items");
 const subTotalEl = document.getElementById("sub-total");
 const grandTotalEl = document.getElementById("grand-total");
+
+function closeShopMenuUI() {
+  menuView.classList.add("hidden");
+  shopsView.classList.remove("hidden");
+  currentShop = null;
+}
+
+function closeCheckoutModalUI() {
+  checkoutModal.classList.add("hidden");
+  const navHomeBtn = document.getElementById("nav-home-btn");
+  if (navHomeBtn) {
+    document.querySelectorAll(".gn-nav-item").forEach(i => i.classList.remove("active"));
+    navHomeBtn.classList.add("active");
+  }
+}
+
+function resetCategoryToAllUI() {
+  const allPill = document.querySelector('.pill[data-cat="All"]');
+  if (allPill) {
+    document.querySelectorAll(".pill").forEach(b => b.classList.remove("active"));
+    allPill.classList.add("active");
+  }
+  if (directGroceriesBox) directGroceriesBox.classList.add("hidden");
+  const pharmacyBox = document.getElementById("direct-pharmacy-box");
+  if (pharmacyBox) pharmacyBox.classList.add("hidden");
+  if (shopsListEl) shopsListEl.classList.remove("hidden");
+  const mainHeading = document.getElementById("main-list-heading");
+  if (mainHeading) mainHeading.innerText = "Popular Shops Near You";
+  renderShops(allShops);
+}
 
 function renderShops(shops) {
   shopsListEl.innerHTML = "";
@@ -113,8 +196,6 @@ function renderDirectGroceries(searchQuery = "") {
   });
 }
 
-
-
 function renderGroceryButton(item, qty) {
   const container = document.getElementById(`g-btn-${item.id}`);
   if (!container) return;
@@ -159,16 +240,19 @@ document.querySelectorAll(".pill").forEach(btn => {
       shopsListEl.classList.add("hidden");
       if (directGroceriesBox) directGroceriesBox.classList.remove("hidden");
       renderDirectGroceries(searchInput.value.toLowerCase().trim());
+      window.GoNeedNav.push("category", resetCategoryToAllUI);
     } else if (category === "all") {
       if (directGroceriesBox) directGroceriesBox.classList.add("hidden");
       shopsListEl.classList.remove("hidden");
       renderShops(allShops);
+      window.GoNeedNav.popUI("category");
     } else {
       if (directGroceriesBox) directGroceriesBox.classList.add("hidden");
       shopsListEl.classList.remove("hidden");
       const rawCat = btn.getAttribute("data-cat");
       const filtered = allShops.filter(shop => shop.category === rawCat);
       renderShops(filtered);
+      window.GoNeedNav.push("category", resetCategoryToAllUI);
     }
   });
 });
@@ -177,12 +261,14 @@ function openShopMenu(shop) {
   currentShop = shop;
   shopsView.classList.add("hidden");
   menuView.classList.remove("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
 
   selectedShopHeader.innerHTML = `
     <h2>${shop.name}</h2>
     <p class="shop-meta">${shop.category} • Delivery in ${shop.deliveryTime}</p>
   `;
   renderMenuItems(shop.menu);
+  window.GoNeedNav.push("shop-menu", closeShopMenuUI);
 }
 
 function renderMenuItems(menu) {
@@ -229,7 +315,6 @@ function renderMenuItems(menu) {
     renderButtonControls(item, qty);
   });
 }
-
 
 function renderButtonControls(item, qty) {
   const container = document.getElementById(`btn-container-${item.id}`);
@@ -293,8 +378,8 @@ function updateFloatingCart() {
 }
 
 document.getElementById("back-to-shops").addEventListener("click", () => {
-  menuView.classList.add("hidden");
-  shopsView.classList.remove("hidden");
+  closeShopMenuUI();
+  window.GoNeedNav.popUI("shop-menu");
 });
 
 searchInput.addEventListener("input", (e) => {
@@ -323,7 +408,8 @@ function calculateBill(subTotal) {
 function renderCheckoutModal() {
   const items = Object.values(cart);
   if (items.length === 0) {
-    checkoutModal.classList.add("hidden");
+    closeCheckoutModalUI();
+    window.GoNeedNav.popUI("checkout");
     return;
   }
 
@@ -360,6 +446,7 @@ function renderCheckoutModal() {
   `;
   grandTotalEl.innerText = `₹${finalTotal}`;
   checkoutModal.classList.remove("hidden");
+  window.GoNeedNav.push("checkout", closeCheckoutModalUI);
 }
 
 window.changeCartFromModal = (itemId, change) => {
@@ -375,7 +462,10 @@ window.changeCartFromModal = (itemId, change) => {
 };
 
 document.getElementById("open-checkout-btn").addEventListener("click", renderCheckoutModal);
-document.getElementById("close-checkout").addEventListener("click", () => checkoutModal.classList.add("hidden"));
+document.getElementById("close-checkout").addEventListener("click", () => {
+  closeCheckoutModalUI();
+  window.GoNeedNav.popUI("checkout");
+});
 
 document.getElementById("order-form").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -413,9 +503,9 @@ document.getElementById("order-form").addEventListener("submit", async (e) => {
     alert("🎉 Order Placed Successfully!");
     cart = {};
     updateFloatingCart();
-    checkoutModal.classList.add("hidden");
-    menuView.classList.add("hidden");
-    shopsView.classList.remove("hidden");
+    closeCheckoutModalUI();
+    closeShopMenuUI();
+    window.GoNeedNav.resetToHome();
     e.target.reset();
   } catch (error) {
     alert("❌ Error: " + error.message);
@@ -429,13 +519,26 @@ const ordersModal = document.getElementById("orders-modal");
 const trackPhoneInput = document.getElementById("track-phone-input");
 const customerOrdersList = document.getElementById("customer-orders-list");
 
+function closeOrdersModalUI() {
+  ordersModal.classList.add("hidden");
+  const navHomeBtn = document.getElementById("nav-home-btn");
+  if (navHomeBtn) {
+    document.querySelectorAll(".gn-nav-item").forEach(i => i.classList.remove("active"));
+    navHomeBtn.classList.add("active");
+  }
+}
+
 document.getElementById("my-orders-btn").onclick = () => {
   ordersModal.classList.remove("hidden");
+  window.GoNeedNav.push("orders", closeOrdersModalUI);
   const saved = localStorage.getItem("GoNeed_user_phone");
   if (saved) { trackPhoneInput.value = saved; loadUserOrders(saved); }
 };
 
-document.getElementById("close-orders-modal").onclick = () => ordersModal.classList.add("hidden");
+document.getElementById("close-orders-modal").onclick = () => {
+  closeOrdersModalUI();
+  window.GoNeedNav.popUI("orders");
+};
 
 document.getElementById("search-orders-btn").onclick = () => {
   const phone = trackPhoneInput.value.trim();
@@ -587,7 +690,6 @@ renderShops(shopsData);
     if (btn) btn.classList.add("active");
   }
 
-  // Sync Cart Badge automatically with #cart-count
   if (topCartCount && navCartBadge) {
     const syncBadge = () => {
       const num = parseInt(topCartCount.innerText, 10) || 0;
@@ -603,14 +705,17 @@ renderShops(shopsData);
       setActiveTab(navHomeBtn);
       const oModal = document.getElementById("orders-modal");
       const cModal = document.getElementById("checkout-modal");
+      const pView = document.getElementById("profile-view");
       if (oModal) oModal.classList.add("hidden");
       if (cModal) cModal.classList.add("hidden");
+      if (pView) pView.classList.add("hidden");
       const menuView = document.getElementById("menu-view");
       const shopsView = document.getElementById("shops-view");
       if (menuView && !menuView.classList.contains("hidden")) {
         menuView.classList.add("hidden");
         shopsView.classList.remove("hidden");
       }
+      window.GoNeedNav.resetToHome();
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
   }
@@ -656,6 +761,11 @@ renderShops(shopsData);
   const profQuickAddress = document.getElementById("prof-quick-address");
   const editFocusBtn = document.getElementById("zp-edit-focus-btn");
 
+  function closeProfileViewUI() {
+    if (profileView) profileView.classList.add("hidden");
+    if (shopsView) shopsView.classList.remove("hidden");
+  }
+
   function syncProfileData() {
     const savedProfile = JSON.parse(localStorage.getItem("GoNeed_profile") || "null");
     const savedPhone = localStorage.getItem("GoNeed_user_phone") || "";
@@ -699,22 +809,15 @@ renderShops(shopsData);
       if (menuView) menuView.classList.add("hidden");
       profileView.classList.remove("hidden");
       window.scrollTo({ top: 0, behavior: "smooth" });
+      window.GoNeedNav.push("profile", closeProfileViewUI);
     });
   }
 
   if (backFromProfileBtn && profileView) {
     backFromProfileBtn.addEventListener("click", () => {
-      profileView.classList.add("hidden");
-      if (shopsView) shopsView.classList.remove("hidden");
+      closeProfileViewUI();
+      window.GoNeedNav.popUI("profile");
       window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-  }
-
-  const navHomeBtn = document.getElementById("nav-home-btn");
-  if (navHomeBtn && profileView) {
-    navHomeBtn.addEventListener("click", () => {
-      profileView.classList.add("hidden");
-      if (shopsView) shopsView.classList.remove("hidden");
     });
   }
 
@@ -754,8 +857,6 @@ renderShops(shopsData);
     });
   }
 })();
-
-
 /* Pharmacy Store Live Logic */
 (function initPharmacyStore() {
   const pharmacyBox = document.getElementById("direct-pharmacy-box");
@@ -798,6 +899,7 @@ renderShops(shopsData);
         if (pharmacyBox) pharmacyBox.classList.remove("hidden");
         if (mainHeading) mainHeading.innerText = "GoNeed Pharmacy Store";
         renderPharmacyItems(searchBox ? searchBox.value.toLowerCase().trim() : "");
+        window.GoNeedNav.push("category", resetCategoryToAllUI);
       } else {
         if (pharmacyBox) pharmacyBox.classList.add("hidden");
         if (mainHeading) {
@@ -903,7 +1005,6 @@ renderShops(shopsData);
   }
 })();
 
-
 /* Smart WhatsApp Prescription Message (Fixed URL) */
 (function initSmartRxWhatsApp() {
   const rxBtn = document.getElementById("ph-upload-rx-btn");
@@ -924,5 +1025,3 @@ renderShops(shopsData);
     window.location.href = domain + query;
   });
 })();
-
-
