@@ -187,22 +187,49 @@ function openShopMenu(shop) {
 
 function renderMenuItems(menu) {
   menuListEl.innerHTML = "";
+  const sectionTitle = document.querySelector("#menu-view .section-title");
+  if (sectionTitle) {
+    sectionTitle.innerText = `Menu Items (${menu.length})`;
+  }
+
   menu.forEach(item => {
     const qty = cart[item.id] ? cart[item.id].qty : 0;
     const itemDiv = document.createElement("div");
-    itemDiv.className = "menu-item";
+    itemDiv.className = "z-dish-card";
+
+    const hasPhoto = item.image && item.image.trim() !== "";
+    const tagHTML = item.tag ? `<span class="z-dish-tag">★ ${item.tag}</span>` : "";
+    const descHTML = item.desc ? `<p class="z-dish-desc">${item.desc}</p>` : "";
+
     itemDiv.innerHTML = `
-      <div class="item-details">
-        <span class="veg-icon"></span>
-        <h4>${item.name}</h4>
-        <p class="item-price">₹${item.price}</p>
+      ${hasPhoto ? `
+        <div class="z-dish-media">
+          <img src="${item.image}" alt="${item.name}">
+          <span class="z-veg-pill"><span class="z-veg-dot"></span> Veg</span>
+          ${tagHTML}
+        </div>
+      ` : ""}
+      <div class="z-dish-body">
+        <div class="z-dish-top">
+          <div class="z-dish-title-wrap">
+            ${!hasPhoto ? `<span class="z-veg-inline"><span class="z-veg-dot"></span></span>` : ""}
+            <h4 class="z-dish-name">${item.name}</h4>
+          </div>
+          <span class="z-dish-price">₹${item.price}</span>
+        </div>
+        <div class="z-dish-bottom">
+          <div class="z-dish-desc-box">
+            ${descHTML || `<p class="z-dish-desc">Freshly prepared on order</p>`}
+          </div>
+          <div id="btn-container-${item.id}"></div>
+        </div>
       </div>
-      <div id="btn-container-${item.id}"></div>
     `;
     menuListEl.appendChild(itemDiv);
     renderButtonControls(item, qty);
   });
 }
+
 
 function renderButtonControls(item, qty) {
   const container = document.getElementById(`btn-container-${item.id}`);

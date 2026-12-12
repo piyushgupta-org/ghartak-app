@@ -360,3 +360,96 @@ window.deleteGroceryItem = async (id) => {
     await deleteDoc(doc(db, "groceries", id));
   }
 };
+
+// 10. Manage Dish Photos & Descriptions for Zomato-Style Menu
+const dpShopSelect = document.getElementById("dp-shop-select");
+const dpItemSelect = document.getElementById("dp-item-select");
+const dishPhotoForm = document.getElementById("dish-photo-form");
+
+onSnapshot(collection(db, "shops"), (snapshot) => {
+  if (!dpShopSelect) return;
+  const prevShop = dpShopSelect.value;
+  dpShopSelect.innerHTML = `<option value="">-- Select Shop --</option>`;
+
+  snapshot.forEach((docSnap) => {
+    const shop = docSnap.data();
+    const opt = document.createElement("option");
+    opt.value = docSnap.id;
+    opt.textContent = shop.name;
+    dpShopSelect.appendChild(opt);
+  });
+
+  if (prevShop && liveShopsMap[prevShop]) {
+    dpShopSelect.value = prevShop;
+  }
+});
+
+if (dpShopSelect && dpItemSelect) {
+  dpShopSelect.addEventListener("change", () => {
+    const shopId = dpShopSelect.value;
+    dpItemSelect.innerHTML = `<option value="">-- Select Dish Item --</option>`;
+    if (!shopId || !liveShopsMap[shopId]) return;
+
+    const menu = liveShopsMap[shopId].menu || [];
+    menu.forEach((item, idx) => {
+      const opt = document.createElement("option");
+      opt.value = idx;
+      opt.textContent = `${item.name} (₹${item.price}) ${item.image ? "✅" : ""}`;
+      dpItemSelect.appendChild(opt);
+    });
+  });
+
+  dpItemSelect.addEventListener("change", () => {
+    const shopId = dpShopSelect.value;
+    const itemIdx = dpItemSelect.value;
+    if (!shopId || itemIdx === "" || !liveShopsMap[shopId]) return;
+
+    const item = liveShopsMap[shopId].menu[Number(itemIdx)];
+    document.getElementById("dp-item-desc").value = item.desc || "";
+    document.getElementById("dp-item-tag").value = item.tag || "";
+  });
+}
+
+if (dishPhotoForm) {
+  dishPhotoForm.onsubmit = async (e) => {
+    e.preventDefault();
+    const shopId = dpShopSelect.value;
+    const itemIdx = dpItemSelect.value;
+    if (!shopId || itemIdx === "" || !liveShopsMap[shopId]) {
+      alert("Please select a shop and dish first.");
+      return;
+    }
+
+    const btn = e.target.querySelector("button[type='submit']");
+    btn.disabled = true;
+    btn.innerText = "⏳ Saving Dish Details...";
+
+    try {
+      const shop = liveShopsMap[shopId];
+      const updatedMenu = [...shop.menu];
+      const targetItem = { ...updatedMenu[Number(itemIdx)] };
+
+      const desc = document.getElementById("dp-item-desc").value.trim();
+      const tag = document.getElementById("dp-item-tag").value.trim();
+      const fileInput = document.getElementById("dp-item-file");
+
+      if (fileInput && fileInput.files && fileInput.files[0]) {
+        targetItem.image = await uploadToCloudinary(fileInput.files[0]);
+      }
+      targetItem.desc = desc;
+      targetItem.tag = tag;
+
+      updatedMenu[Number(itemIdx)] = targetItem;
+      await updateDoc(doc(db, "shops", shopId), { menu: updatedMenu });
+
+      alert("✅ Dish Photo & Details Saved Live!");
+      document.getElementById("dp-item-file").value = "";
+    } catch (err) {
+      alert("❌ Error: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "💾 Save Dish Photo & Details";
+    }
+  };
+}
+
