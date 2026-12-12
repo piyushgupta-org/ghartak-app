@@ -598,3 +598,115 @@ renderShops(shopsData);
     });
   }
 })();
+
+/* Zomato-Style Profile & Checkout Auto-Fill Logic */
+(function initZomatoStyleProfile() {
+  const headerProfileBtn = document.getElementById("header-profile-btn");
+  const backFromProfileBtn = document.getElementById("back-from-profile");
+  const profileView = document.getElementById("profile-view");
+  const shopsView = document.getElementById("shops-view");
+  const menuView = document.getElementById("menu-view");
+  const profileSaveForm = document.getElementById("profile-save-form");
+  const openCheckoutBtn = document.getElementById("open-checkout-btn");
+  const profQuickOrders = document.getElementById("prof-quick-orders");
+  const profQuickAddress = document.getElementById("prof-quick-address");
+  const editFocusBtn = document.getElementById("zp-edit-focus-btn");
+
+  function syncProfileData() {
+    const savedProfile = JSON.parse(localStorage.getItem("GoNeed_profile") || "null");
+    const savedPhone = localStorage.getItem("GoNeed_user_phone") || "";
+
+    const name = (savedProfile && savedProfile.name) || "";
+    const phone = (savedProfile && savedProfile.phone) || savedPhone;
+    const address = (savedProfile && savedProfile.address) || "";
+
+    const dispName = document.getElementById("profile-display-name");
+    const dispPhone = document.getElementById("profile-display-phone");
+    const avatarLetter = document.getElementById("profile-avatar-letter");
+    if (dispName) dispName.innerText = name || "GoNeed Customer";
+    if (dispPhone) dispPhone.innerText = phone ? "+91 " + phone : "Add your mobile number below";
+    if (avatarLetter) avatarLetter.innerText = name ? name.charAt(0).toUpperCase() : "G";
+
+    const pName = document.getElementById("prof-name");
+    const pPhone = document.getElementById("prof-phone");
+    const pAddress = document.getElementById("prof-address");
+    if (pName) pName.value = name;
+    if (pPhone) pPhone.value = phone;
+    if (pAddress) pAddress.value = address;
+
+    const cName = document.getElementById("cust-name");
+    const cPhone = document.getElementById("cust-phone");
+    const cAddress = document.getElementById("cust-address");
+    if (cName && name) cName.value = name;
+    if (cPhone && phone) cPhone.value = phone;
+    if (cAddress && address) cAddress.value = address;
+  }
+
+  syncProfileData();
+
+  if (openCheckoutBtn) {
+    openCheckoutBtn.addEventListener("click", syncProfileData);
+  }
+
+  if (headerProfileBtn && profileView) {
+    headerProfileBtn.addEventListener("click", () => {
+      syncProfileData();
+      if (shopsView) shopsView.classList.add("hidden");
+      if (menuView) menuView.classList.add("hidden");
+      profileView.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+
+  if (backFromProfileBtn && profileView) {
+    backFromProfileBtn.addEventListener("click", () => {
+      profileView.classList.add("hidden");
+      if (shopsView) shopsView.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+
+  const navHomeBtn = document.getElementById("nav-home-btn");
+  if (navHomeBtn && profileView) {
+    navHomeBtn.addEventListener("click", () => {
+      profileView.classList.add("hidden");
+      if (shopsView) shopsView.classList.remove("hidden");
+    });
+  }
+
+  if (profQuickOrders) {
+    profQuickOrders.addEventListener("click", () => {
+      const myOrdersBtn = document.getElementById("my-orders-btn");
+      if (myOrdersBtn) myOrdersBtn.click();
+    });
+  }
+
+  if (profQuickAddress) {
+    profQuickAddress.addEventListener("click", () => {
+      const addrInput = document.getElementById("prof-address");
+      if (addrInput) addrInput.focus();
+    });
+  }
+
+  if (editFocusBtn) {
+    editFocusBtn.addEventListener("click", () => {
+      const nameInput = document.getElementById("prof-name");
+      if (nameInput) nameInput.focus();
+    });
+  }
+
+  if (profileSaveForm) {
+    profileSaveForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("prof-name").value.trim();
+      const phone = document.getElementById("prof-phone").value.trim();
+      const address = document.getElementById("prof-address").value.trim();
+
+      localStorage.setItem("GoNeed_profile", JSON.stringify({ name, phone, address }));
+      localStorage.setItem("GoNeed_user_phone", phone);
+      syncProfileData();
+
+      alert("Profile saved! Your details will auto-fill at checkout.");
+    });
+  }
+})();
