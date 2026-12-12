@@ -5,8 +5,8 @@
   "start_url": "/partner.html",
   "scope": "/partner.html",
   "display": "standalone",
-  "background_color": "#083b27",
-  "theme_color": "#083b27",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "icons": [
     {
       "src": "partner.png",
