@@ -14,5 +14,13 @@
       "package_name": "app.vercel.goneed.rider",
       "sha256_cert_fingerprints": ["19:9E:F1:ED:84:BE:D0:36:FA:A2:5B:D5:73:86:A8:1F:03:E1:B9:53:E3:E0:58:81:C1:EA:BC:0B:26:AE:2E:3F"]
     }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.goneed.partner",
+      "sha256_cert_fingerprints": ["A6:28:B2:D9:1F:68:E9:DE:C9:18:6D:9A:40:36:35:55:17:8F:54:14:67:63:62:1F:74:36:FF:D8:D8:61:AF:86"]
+    }
   }
 ]
