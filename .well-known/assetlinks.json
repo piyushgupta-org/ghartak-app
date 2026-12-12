@@ -20,7 +20,7 @@
     "target": {
       "namespace": "android_app",
       "package_name": "app.vercel.goneed.partner",
-      "sha256_cert_fingerprints": ["A6:28:B2:D9:1F:68:E9:DE:C9:18:6D:9A:40:36:35:55:17:8F:54:14:67:63:62:1F:74:36:FF:D8:D8:61:AF:86"]
+      "sha256_cert_fingerprints": ["BF:35:4A:52:E4:1D:C7:43:8A:F8:D3:F4:A3:B1:6E:84:44:9C:C8:5A:00:45:80:23:02:8A:10:D6:23:1A:D8:07"]
     }
   }
 ]
