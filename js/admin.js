@@ -279,6 +279,8 @@ onSnapshot(collection(db, "riders"), (snapshot) => {
   if (listEl.innerHTML === "") listEl.innerHTML = "<p style='color:#666;'>No riders registered yet.</p>";
 });
 
+
+
 /// 9. Direct Groceries Management (Blinkit Style with Sub-Categories)
 const addGroceryForm = document.getElementById("add-grocery-form");
 const manageGroceriesEl = document.getElementById("manage-groceries-list");
@@ -524,4 +526,81 @@ window.deletePharmacyItem = async (id) => {
     await deleteDoc(doc(db, "medicines", id));
   }
 };
+
+// 12. Shop Partners Approval & Shop Linking Logic
+let adminLiveShops = [];
+onSnapshot(collection(db, "shops"), (snap) => {
+  adminLiveShops = [];
+  snap.forEach((d) => adminLiveShops.push({ id: d.id, ...d.data() }));
+});
+
+window.approveShopPartner = async function(partnerId) {
+  const selectEl = document.getElementById("link-shop-" + partnerId);
+  const selectedShopId = selectEl ? selectEl.value : "";
+  if (!selectedShopId) {
+    alert("Please select a shop from the dropdown first to link with this partner.");
+    return;
+  }
+  await updateDoc(doc(db, "partners", partnerId), {
+    approved: true,
+    shopId: selectedShopId
+  });
+  alert("Shop Partner approved and linked!");
+};
+
+window.suspendShopPartner = async function(partnerId) {
+  await updateDoc(doc(db, "partners", partnerId), {
+    approved: false
+  });
+};
+
+window.deleteShopPartner = async function(partnerId) {
+  if (confirm("Are you sure you want to delete this shop partner?")) {
+    await deleteDoc(doc(db, "partners", partnerId));
+  }
+};
+
+onSnapshot(collection(db, "partners"), (snapshot) => {
+  const listEl = document.getElementById("shopPartnersList");
+  if (!listEl) return;
+  listEl.innerHTML = "";
+
+  snapshot.forEach((docSnap) => {
+    const p = docSnap.data();
+    const isApproved = p.approved === true;
+    const statusColor = isApproved ? "#10b981" : "#f59e0b";
+
+    const shopOptions = adminLiveShops.map(s =>
+      `<option value="${s.id}" ${p.shopId === s.id ? "selected" : ""}>${s.name} (${s.category})</option>`
+    ).join("");
+
+    listEl.innerHTML += `
+      <div style="background:#fff; padding:15px; border-radius:8px; margin-bottom:12px; max-width:480px; box-shadow:0 1px 4px rgba(0,0,0,0.1);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <strong>🏪 ${p.shopName}</strong>
+          <span style="color:${statusColor}; font-size:12px; font-weight:bold;">(${isApproved ? "Approved" : "Pending"})</span>
+        </div>
+        <div style="font-size:13px; color:#555; margin-bottom:8px;">
+          Owner: ${p.ownerName} • 📞 ${p.phone}
+        </div>
+        <div style="margin-bottom:8px;">
+          <select id="link-shop-${docSnap.id}" style="width:100%; padding:8px; border-radius:6px; border:1px solid #cbd5e1; font-size:13px;">
+            <option value="">-- Select Shop to Link --</option>
+            ${shopOptions}
+          </select>
+        </div>
+        <div>
+          ${!isApproved
+            ? `<button onclick="approveShopPartner('${docSnap.id}')" style="background:#10b981; color:#fff; border:none; padding:6px 12px; border-radius:5px; cursor:pointer; margin-right:5px;">Approve & Link</button>`
+            : `<button onclick="suspendShopPartner('${docSnap.id}')" style="background:#f59e0b; color:#fff; border:none; padding:6px 12px; border-radius:5px; cursor:pointer; margin-right:5px;">Suspend</button>`}
+          <button onclick="deleteShopPartner('${docSnap.id}')" style="background:#ef4444; color:#fff; border:none; padding:6px 12px; border-radius:5px; cursor:pointer;">Delete</button>
+        </div>
+      </div>`;
+  });
+
+  if (listEl.innerHTML === "") {
+    listEl.innerHTML = "<p style='color:#666;'>No shop partners registered yet.</p>";
+  }
+});
+
 
