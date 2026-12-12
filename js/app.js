@@ -528,3 +528,73 @@ renderShops(shopsData);
     });
   });
 })();
+
+/* 3-Tab Bottom Navigation Logic */
+(function initThreeTabNav() {
+  const navItems = document.querySelectorAll(".gn-nav-item");
+  const navHomeBtn = document.getElementById("nav-home-btn");
+  const navCartBtn = document.getElementById("nav-cart-btn");
+  const navOrdersBtn = document.getElementById("nav-orders-btn");
+  const navCartBadge = document.getElementById("nav-cart-badge");
+  const topCartCount = document.getElementById("cart-count");
+
+  function setActiveTab(btn) {
+    navItems.forEach(item => item.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+  }
+
+  // Sync Cart Badge automatically with #cart-count
+  if (topCartCount && navCartBadge) {
+    const syncBadge = () => {
+      const num = parseInt(topCartCount.innerText, 10) || 0;
+      navCartBadge.innerText = num;
+    };
+    syncBadge();
+    const observer = new MutationObserver(syncBadge);
+    observer.observe(topCartCount, { childList: true, characterData: true, subtree: true });
+  }
+
+  if (navHomeBtn) {
+    navHomeBtn.addEventListener("click", () => {
+      setActiveTab(navHomeBtn);
+      const oModal = document.getElementById("orders-modal");
+      const cModal = document.getElementById("checkout-modal");
+      if (oModal) oModal.classList.add("hidden");
+      if (cModal) cModal.classList.add("hidden");
+      const menuView = document.getElementById("menu-view");
+      const shopsView = document.getElementById("shops-view");
+      if (menuView && !menuView.classList.contains("hidden")) {
+        menuView.classList.add("hidden");
+        shopsView.classList.remove("hidden");
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+
+  if (navCartBtn) {
+    navCartBtn.addEventListener("click", () => {
+      setActiveTab(navCartBtn);
+      const count = parseInt(navCartBadge ? navCartBadge.innerText : "0", 10) || 0;
+      if (count === 0) {
+        alert("Your cart is empty! Add items first.");
+        setActiveTab(navHomeBtn);
+        return;
+      }
+      const openCheckoutBtn = document.getElementById("open-checkout-btn");
+      if (openCheckoutBtn) openCheckoutBtn.click();
+    });
+  }
+
+  if (navOrdersBtn) {
+    navOrdersBtn.addEventListener("click", () => {
+      setActiveTab(navOrdersBtn);
+      const myOrdersBtn = document.getElementById("my-orders-btn");
+      if (myOrdersBtn) {
+        myOrdersBtn.click();
+      } else {
+        const oModal = document.getElementById("orders-modal");
+        if (oModal) oModal.classList.remove("hidden");
+      }
+    });
+  }
+})();
