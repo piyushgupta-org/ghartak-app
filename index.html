@@ -289,6 +289,39 @@
     </div>
   </div>
 
+    <!-- 3-Tab Bottom Navigation Bar -->
+  <nav class="gn-bottom-nav" id="gn-bottom-nav">
+    <button type="button" class="gn-nav-item active" id="nav-home-btn">
+      <svg class="gn-nav-svg" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 3L2 12h3v8h6v-6h2v6h6v-8h3L12 3z"/>
+      </svg>
+      <span class="gn-nav-label">Home</span>
+    </button>
+
+    <button type="button" class="gn-nav-item" id="nav-cart-btn">
+      <div class="gn-cart-icon-wrap">
+        <svg class="gn-nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="9" cy="21" r="1"></circle>
+          <circle cx="20" cy="21" r="1"></circle>
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+        </svg>
+        <span class="gn-cart-badge" id="nav-cart-badge">0</span>
+      </div>
+      <span class="gn-nav-label">Cart</span>
+    </button>
+
+    <button type="button" class="gn-nav-item" id="nav-orders-btn">
+      <svg class="gn-nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16l3-2 3 2 2-2 2 2 3-2 3 2V4a2 2 0 0 0-2-2z"></path>
+        <line x1="8" y1="8" x2="16" y2="8"></line>
+        <line x1="8" y1="12" x2="16" y2="12"></line>
+        <line x1="8" y1="16" x2="12" y2="16"></line>
+      </svg>
+      <span class="gn-nav-label">Orders</span>
+    </button>
+  </nav>
+
+
   <script src="js/data.js"></script>
   <script type="module" src="js/app.js"></script>
 
