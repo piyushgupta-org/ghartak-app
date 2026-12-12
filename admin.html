@@ -65,11 +65,18 @@
           <p>Connecting to database...</p>
         </div>
       </div>
-      <div id="groceries-tab" class="tab-section">
+          <div id="groceries-tab" class="tab-section">
         <div style="background:#fff; padding:18px; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,0.06); margin-bottom:18px;">
           <h3 style="font-size:16px; margin-bottom:12px; color:#0f172a;">🛒 Add Direct Grocery Item</h3>
           <form id="add-grocery-form" style="display:flex; flex-direction:column; gap:10px;">
             <input type="text" id="g-item-name" placeholder="Product Name (e.g. Aashirvaad Atta)" required style="padding:10px; border:1px solid #cbd5e1; border-radius:8px;">
+            <select id="g-item-subcat" required style="padding:10px; border:1px solid #cbd5e1; border-radius:8px; background:#ffffff;">
+              <option value="Atta & Dal">🌾 Atta &amp; Dal</option>
+              <option value="Oil & Ghee">🫗 Oil &amp; Ghee</option>
+              <option value="Dairy & Bread">🥛 Dairy &amp; Bread</option>
+              <option value="Snacks & Tea">☕ Snacks &amp; Tea</option>
+              <option value="Daily Care">🧼 Daily Care</option>
+            </select>
             <input type="text" id="g-item-weight" placeholder="Pack Size (e.g. 5 kg, 1 L, 500 ml)" required style="padding:10px; border:1px solid #cbd5e1; border-radius:8px;">
             <input type="number" id="g-item-price" placeholder="Selling Price (₹)" required style="padding:10px; border:1px solid #cbd5e1; border-radius:8px;">
             <input type="number" id="g-item-mrp" placeholder="MRP (₹)" required style="padding:10px; border:1px solid #cbd5e1; border-radius:8px;">
@@ -86,6 +93,7 @@
           </div>
         </div>
       </div>
+
 
       <div id="add-shop-tab" class="tab-section">
         <div style="background:#fff; padding:18px; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,0.06);">

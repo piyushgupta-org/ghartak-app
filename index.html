@@ -219,14 +219,42 @@
     </div>
 
     <div id="shops-list" class="shops-grid"></div>
-
     <div id="direct-groceries-box" class="hidden">
       <div class="grocery-top-bar">
         <h3>Daily Groceries in Nigohan</h3>
         <span id="grocery-items-count">0 Items</span>
       </div>
-      <div id="direct-groceries-list" class="grocery-grid"></div>
+      <div class="blinkit-split-layout">
+        <aside class="grocery-sidebar" id="grocery-sidebar">
+          <button type="button" class="g-sub-btn active" data-subcat="All">
+            <span class="g-sub-icon">🛍️</span>
+            <span class="g-sub-label">All Items</span>
+          </button>
+          <button type="button" class="g-sub-btn" data-subcat="Atta & Dal">
+            <span class="g-sub-icon">🌾</span>
+            <span class="g-sub-label">Atta &amp; Dal</span>
+          </button>
+          <button type="button" class="g-sub-btn" data-subcat="Oil & Ghee">
+            <span class="g-sub-icon">🫗</span>
+            <span class="g-sub-label">Oil &amp; Ghee</span>
+          </button>
+          <button type="button" class="g-sub-btn" data-subcat="Dairy & Bread">
+            <span class="g-sub-icon">🥛</span>
+            <span class="g-sub-label">Dairy &amp; Bread</span>
+          </button>
+          <button type="button" class="g-sub-btn" data-subcat="Snacks & Tea">
+            <span class="g-sub-icon">☕</span>
+            <span class="g-sub-label">Snacks &amp; Tea</span>
+          </button>
+          <button type="button" class="g-sub-btn" data-subcat="Daily Care">
+            <span class="g-sub-icon">🧼</span>
+            <span class="g-sub-label">Daily Care</span>
+          </button>
+        </aside>
+        <div id="direct-groceries-list" class="grocery-grid blinkit-main-grid"></div>
+      </div>
     </div>
+
   </main>
 
     <section id="menu-view" class="container hidden">
@@ -302,7 +330,7 @@
       </div>
       <div class="zp-support-btns">
         <a href="tel:+919696918465" class="zp-btn-outline">📞 Call Support</a>
-        <a href="https://wa.me/+919696918465" target="_blank" class="zp-btn-wa">💬 WhatsApp</a>
+        <a href="https://wa.me/9696918465" target="_blank" class="zp-btn-wa">💬 WhatsApp</a>
       </div>
     </div>
   </section>
