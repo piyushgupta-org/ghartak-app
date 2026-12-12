@@ -754,3 +754,152 @@ renderShops(shopsData);
     });
   }
 })();
+
+
+/* Pharmacy Store Live Logic */
+(function initPharmacyStore() {
+  const pharmacyBox = document.getElementById("direct-pharmacy-box");
+  const pharmacyList = document.getElementById("direct-pharmacy-list");
+  const pharmacyCount = document.getElementById("pharmacy-items-count");
+  const shopsList = document.getElementById("shops-list");
+  const groceriesBox = document.getElementById("direct-groceries-box");
+  const mainHeading = document.getElementById("main-list-heading");
+  const searchBox = document.getElementById("search-input");
+
+  let allPharmacyItems = [];
+  let activePhCat = "All";
+
+  onSnapshot(collection(db, "medicines"), (snapshot) => {
+    allPharmacyItems = [];
+    snapshot.forEach((docSnap) => {
+      allPharmacyItems.push({ id: docSnap.id, ...docSnap.data() });
+    });
+    const activeMainCat = (document.querySelector(".pill.active")?.getAttribute("data-cat") || "").toLowerCase();
+    if (activeMainCat.includes("medicin") || activeMainCat.includes("pharmac")) {
+      renderPharmacyItems(searchBox ? searchBox.value.toLowerCase().trim() : "");
+    }
+  });
+
+  document.querySelectorAll(".ph-cat-box").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".ph-cat-box").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      activePhCat = btn.getAttribute("data-phcat") || "All";
+      renderPharmacyItems(searchBox ? searchBox.value.toLowerCase().trim() : "");
+    });
+  });
+
+  document.querySelectorAll(".pill").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const cat = (btn.getAttribute("data-cat") || "").toLowerCase();
+      if (cat.includes("medicin") || cat.includes("pharmac")) {
+        if (shopsList) shopsList.classList.add("hidden");
+        if (groceriesBox) groceriesBox.classList.add("hidden");
+        if (pharmacyBox) pharmacyBox.classList.remove("hidden");
+        if (mainHeading) mainHeading.innerText = "GoNeed Pharmacy Store";
+        renderPharmacyItems(searchBox ? searchBox.value.toLowerCase().trim() : "");
+      } else {
+        if (pharmacyBox) pharmacyBox.classList.add("hidden");
+        if (mainHeading) {
+          mainHeading.innerText = cat.includes("grocer") ? "Daily Groceries in Nigohan" : "Popular Shops Near You";
+        }
+      }
+    });
+  });
+
+  if (searchBox) {
+    searchBox.addEventListener("input", () => {
+      const activeMainCat = (document.querySelector(".pill.active")?.getAttribute("data-cat") || "").toLowerCase();
+      if (activeMainCat.includes("medicin") || activeMainCat.includes("pharmac")) {
+        renderPharmacyItems(searchBox.value.toLowerCase().trim());
+      }
+    });
+  }
+
+  function renderPharmacyItems(query = "") {
+    if (!pharmacyList) return;
+    let list = [...allPharmacyItems];
+
+    if (activePhCat && activePhCat !== "All") {
+      list = list.filter((i) => (i.subCategory || "First Aid") === activePhCat);
+    }
+    if (query) {
+      list = list.filter((i) =>
+        i.name.toLowerCase().includes(query) ||
+        (i.subtitle && i.subtitle.toLowerCase().includes(query))
+      );
+    }
+
+    if (pharmacyCount) pharmacyCount.innerText = `${list.length} Items`;
+    pharmacyList.innerHTML = "";
+
+    if (list.length === 0) {
+      pharmacyList.innerHTML = "<p style='text-align:center; color:#64748b; padding:20px;'>No pharmacy items found in this category.</p>";
+      return;
+    }
+
+    list.forEach((item) => {
+      const qty = cart[item.id] ? cart[item.id].qty : 0;
+      const price = Number(item.price) || 0;
+      const mrp = Number(item.mrp) || price;
+      const hasDiscount = mrp > price;
+
+      const card = document.createElement("div");
+      card.className = "ph-card";
+      card.innerHTML = `
+        <div class="ph-img-box">
+          <img src="${item.image || "icon.png"}" alt="${item.name}">
+        </div>
+        <div class="ph-info">
+          <span class="ph-cat-tag">${item.subCategory || "Pharmacy"}</span>
+          <h4 class="ph-title">${item.name}</h4>
+          <p class="ph-meta">${item.weight || "1 Pack"}${item.subtitle ? " • " + item.subtitle : ""}</p>
+        </div>
+        <div class="ph-right">
+          <div class="ph-price-wrap">
+            <span class="ph-price">₹${price}</span>
+            ${hasDiscount ? `<span class="ph-mrp">MRP ₹${mrp}</span>` : ""}
+          </div>
+          <div id="ph-btn-${item.id}"></div>
+        </div>
+      `;
+      pharmacyList.appendChild(card);
+      renderPhButton(item, qty);
+    });
+  }
+
+  function renderPhButton(item, qty) {
+    const box = document.getElementById(`ph-btn-${item.id}`);
+    if (!box) return;
+    box.innerHTML = "";
+
+    if (qty === 0) {
+      const btn = document.createElement("button");
+      btn.className = "add-btn";
+      btn.innerText = "+ ADD";
+      btn.onclick = () => updatePhCart(item, 1);
+      box.appendChild(btn);
+    } else {
+      const controls = document.createElement("div");
+      controls.className = "qty-controls";
+      controls.innerHTML = `<button>-</button><span>${qty}</span><button>+</button>`;
+      const [minusBtn, , plusBtn] = controls.children;
+      minusBtn.onclick = () => updatePhCart(item, -1);
+      plusBtn.onclick = () => updatePhCart(item, 1);
+      box.appendChild(controls);
+    }
+  }
+
+  function updatePhCart(item, change) {
+    if (!cart[item.id]) {
+      cart[item.id] = { ...item, qty: 0, shopName: item.shopName || "GoNeed Pharmacy" };
+    }
+    cart[item.id].qty += change;
+    if (cart[item.id].qty <= 0) delete cart[item.id];
+
+    const newQty = cart[item.id] ? cart[item.id].qty : 0;
+    renderPhButton(item, newQty);
+    updateFloatingCart();
+  }
+})();
+

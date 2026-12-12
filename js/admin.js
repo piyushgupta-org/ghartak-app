@@ -453,3 +453,75 @@ if (dishPhotoForm) {
   };
 }
 
+// 11. Pharmacy Store Management
+const addPharmacyForm = document.getElementById("add-pharmacy-form");
+const managePharmacyEl = document.getElementById("manage-pharmacy-list");
+
+if (addPharmacyForm) {
+  addPharmacyForm.onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = e.target.querySelector("button[type='submit']");
+    btn.disabled = true;
+    btn.innerText = "⏳ Uploading...";
+
+    try {
+      const name = document.getElementById("p-item-name").value.trim();
+      const subCategory = document.getElementById("p-item-cat").value;
+      const weight = document.getElementById("p-item-weight").value.trim();
+      const subtitle = document.getElementById("p-item-subtitle").value.trim();
+      const price = parseInt(document.getElementById("p-item-price").value, 10);
+      const mrp = parseInt(document.getElementById("p-item-mrp").value, 10);
+      const file = document.getElementById("p-item-file").files[0];
+
+      const imageUrl = await uploadToCloudinary(file);
+
+      await addDoc(collection(db, "medicines"), {
+        name, subCategory, weight, subtitle, price, mrp, image: imageUrl,
+        shopName: "GoNeed Pharmacy", deliveryTime: "20 mins", createdAt: Date.now()
+      });
+
+      alert("✅ Pharmacy Item Added Live!");
+      e.target.reset();
+    } catch (err) {
+      alert("❌ Error: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "🚀 Add Pharmacy Item";
+    }
+  };
+}
+
+if (managePharmacyEl) {
+  onSnapshot(collection(db, "medicines"), (snapshot) => {
+    managePharmacyEl.innerHTML = "";
+    if (snapshot.empty) {
+      managePharmacyEl.innerHTML = "<p style='font-size:13px; color:#64748b;'>No pharmacy items added yet.</p>";
+      return;
+    }
+
+    snapshot.forEach(docSnap => {
+      const item = { id: docSnap.id, ...docSnap.data() };
+      const row = document.createElement("div");
+      row.style = "display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px;";
+      row.innerHTML = `
+        <div style="display:flex; align-items:center; gap:10px;">
+          <img src="${item.image}" style="width:44px; height:44px; object-fit:contain; border-radius:6px; background:#fff; border:1px solid #e2e8f0;">
+          <div>
+            <strong style="font-size:14px;">${item.name} (${item.weight})</strong>
+            <div style="font-size:11px; color:#0284c7; font-weight:700;">${item.subCategory || "First Aid"}</div>
+            <div style="font-size:12px; color:#059669; font-weight:700;">₹${item.price} <del style="color:#94a3b8; font-weight:400;">₹${item.mrp}</del></div>
+          </div>
+        </div>
+        <button onclick="deletePharmacyItem('${item.id}')" class="btn" style="background:#ef4444; color:#fff; padding:6px 10px;">🗑️</button>
+      `;
+      managePharmacyEl.appendChild(row);
+    });
+  });
+}
+
+window.deletePharmacyItem = async (id) => {
+  if (confirm("Delete this pharmacy item?")) {
+    await deleteDoc(doc(db, "medicines", id));
+  }
+};
+
