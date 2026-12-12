@@ -279,7 +279,7 @@ onSnapshot(collection(db, "riders"), (snapshot) => {
   if (listEl.innerHTML === "") listEl.innerHTML = "<p style='color:#666;'>No riders registered yet.</p>";
 });
 
-// 9. Direct Groceries Management (Blinkit Style)
+/// 9. Direct Groceries Management (Blinkit Style with Sub-Categories)
 const addGroceryForm = document.getElementById("add-grocery-form");
 const manageGroceriesEl = document.getElementById("manage-groceries-list");
 
@@ -292,15 +292,16 @@ if (addGroceryForm) {
 
     try {
       const name = document.getElementById("g-item-name").value.trim();
+      const subCategory = document.getElementById("g-item-subcat").value;
       const weight = document.getElementById("g-item-weight").value.trim();
-      const price = parseInt(document.getElementById("g-item-price").value);
-      const mrp = parseInt(document.getElementById("g-item-mrp").value);
+      const price = parseInt(document.getElementById("g-item-price").value, 10);
+      const mrp = parseInt(document.getElementById("g-item-mrp").value, 10);
       const file = document.getElementById("g-item-file").files[0];
 
       const imageUrl = await uploadToCloudinary(file);
 
       await addDoc(collection(db, "groceries"), {
-        name, weight, price, mrp, image: imageUrl,
+        name, subCategory, weight, price, mrp, image: imageUrl,
         shopName: "GoNeed Daily Mart", deliveryTime: "20 mins", createdAt: Date.now()
       });
 
@@ -325,14 +326,22 @@ if (manageGroceriesEl) {
 
     snapshot.forEach(docSnap => {
       const item = { id: docSnap.id, ...docSnap.data() };
+      const currentSub = item.subCategory || "Atta & Dal";
       const row = document.createElement("div");
-      row.style = "display:flex; justify-content:space-between; align-items:center; padding:10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px;";
+      row.style = "display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px;";
       row.innerHTML = `
-        <div style="display:flex; align-items:center; gap:10px;">
-          <img src="${item.image}" style="width:40px; height:40px; object-fit:contain; border-radius:6px; background:#fff; border:1px solid #e2e8f0;">
+        <div style="display:flex; align-items:center; gap:10px; flex:1;">
+          <img src="${item.image}" style="width:44px; height:44px; object-fit:contain; border-radius:6px; background:#fff; border:1px solid #e2e8f0;">
           <div>
             <strong style="font-size:14px;">${item.name} (${item.weight})</strong>
             <div style="font-size:12px; color:#059669; font-weight:700;">₹${item.price} <del style="color:#94a3b8; font-weight:400;">₹${item.mrp}</del></div>
+            <select onchange="updateGrocerySubCat('${item.id}', this.value)" style="margin-top:4px; font-size:11px; padding:3px 6px; border-radius:5px; border:1px solid #cbd5e1; background:#fff;">
+              <option value="Atta & Dal" ${currentSub === "Atta & Dal" ? "selected" : ""}>🌾 Atta &amp; Dal</option>
+              <option value="Oil & Ghee" ${currentSub === "Oil & Ghee" ? "selected" : ""}>🫗 Oil &amp; Ghee</option>
+              <option value="Dairy & Bread" ${currentSub === "Dairy & Bread" ? "selected" : ""}>🥛 Dairy &amp; Bread</option>
+              <option value="Snacks & Tea" ${currentSub === "Snacks & Tea" ? "selected" : ""}>☕ Snacks &amp; Tea</option>
+              <option value="Daily Care" ${currentSub === "Daily Care" ? "selected" : ""}>🧼 Daily Care</option>
+            </select>
           </div>
         </div>
         <button onclick="deleteGroceryItem('${item.id}')" class="btn" style="background:#ef4444; color:#fff; padding:6px 10px;">🗑️</button>
@@ -341,6 +350,10 @@ if (manageGroceriesEl) {
     });
   });
 }
+
+window.updateGrocerySubCat = async (id, newSubCat) => {
+  await updateDoc(doc(db, "groceries", id), { subCategory: newSubCat });
+};
 
 window.deleteGroceryItem = async (id) => {
   if (confirm("Delete this grocery item?")) {

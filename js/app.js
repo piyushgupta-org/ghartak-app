@@ -52,8 +52,23 @@ function renderShops(shops) {
   });
 }
 
+let activeGrocerySubCat = "All";
+
+document.querySelectorAll(".g-sub-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".g-sub-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeGrocerySubCat = btn.getAttribute("data-subcat") || "All";
+    renderDirectGroceries(searchInput ? searchInput.value.toLowerCase().trim() : "");
+  });
+});
+
 function renderDirectGroceries(searchQuery = "") {
   let allGroceryItems = [...allDirectGroceries];
+
+  if (activeGrocerySubCat && activeGrocerySubCat !== "All") {
+    allGroceryItems = allGroceryItems.filter(i => (i.subCategory || "Atta & Dal") === activeGrocerySubCat);
+  }
 
   if (searchQuery) {
     allGroceryItems = allGroceryItems.filter(i => i.name.toLowerCase().includes(searchQuery));
@@ -64,7 +79,7 @@ function renderDirectGroceries(searchQuery = "") {
   directGroceriesList.innerHTML = "";
 
   if (allGroceryItems.length === 0) {
-    directGroceriesList.innerHTML = "<p style='grid-column:1/-1; text-align:center; color:#64748b; padding:20px;'>No grocery items added yet.</p>";
+    directGroceriesList.innerHTML = "<p style='grid-column:1/-1; text-align:center; color:#64748b; padding:24px 10px;'>No items found in this category.</p>";
     return;
   }
 
@@ -74,7 +89,7 @@ function renderDirectGroceries(searchQuery = "") {
     const mrp = Number(item.mrp) || price;
     const hasDiscount = mrp > price;
     const discount = hasDiscount ? Math.round(((mrp - price) / mrp) * 100) : 0;
-    const imgUrl = item.image || "https://flaticon.com";
+    const imgUrl = item.image || "icon.png";
 
     const card = document.createElement("div");
     card.className = "g-card";
@@ -97,6 +112,8 @@ function renderDirectGroceries(searchQuery = "") {
     renderGroceryButton(item, qty);
   });
 }
+
+
 
 function renderGroceryButton(item, qty) {
   const container = document.getElementById(`g-btn-${item.id}`);
