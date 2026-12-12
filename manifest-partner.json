@@ -1,0 +1,24 @@
+{
+  "id": "/partner.html",
+  "name": "GoNeed Partner",
+  "short_name": "GoNeed Partner",
+  "start_url": "/partner.html",
+  "scope": "/partner.html",
+  "display": "standalone",
+  "background_color": "#083b27",
+  "theme_color": "#083b27",
+  "icons": [
+    {
+      "src": "partner.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "partner.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
