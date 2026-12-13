@@ -1,5 +1,5 @@
 // 1. Admin PIN Protection
-const ADMIN_PIN = ""; 
+// const ADMIN_PIN = "1234"; 
 
 if (sessionStorage.getItem("isAdminLoggedIn") !== "true") {
   const enteredPin = prompt("🔒 Enter Admin PIN:");
