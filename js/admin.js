@@ -175,7 +175,8 @@ document.getElementById("add-shop-form").onsubmit = async (e) => {
   }
 };
 
-// 7. Manage, Edit & Delete Shops (With Photo Update)
+
+// 7. Manage, Edit & Delete Shops (With Cloudinary Gallery Photo Upload)
 const manageShopsEl = document.getElementById("manage-shops-list");
 let liveShopsMap = {};
 
@@ -198,14 +199,14 @@ onSnapshot(collection(db, "shops"), (snapshot) => {
     row.style = "display:flex; justify-content:space-between; align-items:center; padding:10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:8px;";
     row.innerHTML = `
       <div style="display:flex; align-items:center; gap:10px;">
-        <img src="${thumbImg}" alt="${shop.name}" style="width:44px; height:44px; border-radius:8px; object-fit:cover; border:1px solid #cbd5e1;" />
+        <img src="${thumbImg}" alt="${shop.name}" style="width:46px; height:46px; border-radius:8px; object-fit:cover; border:1px solid #cbd5e1;" />
         <div>
           <strong style="font-size:14px;">${shop.name}</strong>
           <span style="display:block; font-size:12px; color:#64748b;">${shop.category} • ${menuCount} items</span>
         </div>
       </div>
       <div style="display:flex; gap:5px;">
-        <button onclick="changeShopPhoto('${shop.id}')" class="btn" style="background:#059669; color:#fff; padding:6px 9px; font-size:12px;">🖼️ Photo</button>
+        <button onclick="pickShopGalleryPhoto('${shop.id}', this)" class="btn" style="background:#059669; color:#fff; padding:6px 9px; font-size:12px;">📷 Photo</button>
         <button onclick="editShopMenu('${shop.id}')" class="btn" style="background:#0284c7; color:#fff; padding:6px 9px; font-size:12px;">✏️ Edit</button>
         <button onclick="removeShop('${shop.id}')" class="btn" style="background:#ef4444; color:#fff; padding:6px 9px; font-size:12px;">🗑️</button>
       </div>
@@ -214,24 +215,36 @@ onSnapshot(collection(db, "shops"), (snapshot) => {
   });
 });
 
-window.changeShopPhoto = async (shopId) => {
-  const shop = liveShopsMap[shopId];
-  if (!shop) return;
+window.pickShopGalleryPhoto = (shopId, btnEl) => {
+  const fileInput = document.createElement("input");
+  fileInput.type = "file";
+  fileInput.accept = "image/*";
 
-  const newImgUrl = prompt("Paste new Photo URL for " + shop.name + ":", shop.image || "");
-  if (newImgUrl === null) return;
-  const cleanUrl = newImgUrl.trim();
-  if (!cleanUrl) {
-    alert("Please enter a valid image link.");
-    return;
-  }
+  fileInput.onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
 
-  try {
-    await updateDoc(doc(db, "shops", shopId), { image: cleanUrl });
-    alert("✅ Shop photo updated!");
-  } catch (err) {
-    alert("Error updating photo: " + err.message);
-  }
+    const origText = btnEl ? btnEl.innerText : "📷 Photo";
+    if (btnEl) {
+      btnEl.disabled = true;
+      btnEl.innerText = "⏳...";
+    }
+
+    try {
+      const imageUrl = await uploadToCloudinary(file);
+      await updateDoc(doc(db, "shops", shopId), { image: imageUrl });
+      alert("✅ Shop photo uploaded to Cloudinary & live!");
+    } catch (err) {
+      alert("❌ Error uploading photo: " + err.message);
+    } finally {
+      if (btnEl) {
+        btnEl.disabled = false;
+        btnEl.innerText = origText;
+      }
+    }
+  };
+
+  fileInput.click();
 };
 
 window.editShopMenu = async (shopId) => {
@@ -261,6 +274,8 @@ window.removeShop = async (shopId) => {
     await deleteDoc(doc(db, "shops", shopId));
   }
 };
+
+   
 
 
 window.showPaymentQR = function(amount, orderId) {
