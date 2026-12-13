@@ -1,145 +1,218 @@
-import { db, collection, addDoc, onSnapshot, doc, updateDoc, getDocs, query, where } from "./firebase-config.js";
+import {
+  db, auth, collection, addDoc, onSnapshot, doc, updateDoc,
+  getDocs, query, where, RecaptchaVerifier, signInWithPhoneNumber, signOut
+} from "./firebase-config.js";
 
 let currentPartner = null;
 let currentShopDocId = null;
 let currentShopData = null;
+let confirmationResultObj = null;
+let otpCountdownTimer = null;
 
 // Mobile Back Button Support for Tabs
 window.addEventListener("popstate", () => {
   const menuTab = document.getElementById("tabMenuView");
-  const profTab = document.getElementById("tabProfileView");
-  if ((menuTab && !menuTab.classList.contains("hidden")) || (profTab && !profTab.classList.contains("hidden"))) {
+  const payoutsTab = document.getElementById("tabPayoutsView");
+  if ((menuTab && !menuTab.classList.contains("hidden")) || (payoutsTab && !payoutsTab.classList.contains("hidden"))) {
     switchPartnerTab("orders", true);
   }
 });
 
-window.togglePartnerAuth = (mode) => {
-  const loginBox = document.getElementById("partnerLoginBox");
-  const signupBox = document.getElementById("partnerSignupBox");
-  if (mode === "signup") {
-    loginBox.classList.add("hidden");
-    signupBox.classList.remove("hidden");
-  } else {
-    signupBox.classList.add("hidden");
-    loginBox.classList.remove("hidden");
-  }
-};
-
-window.partnerSignup = async () => {
-  const ownerName = document.getElementById("pRegOwner").value.trim();
-  const shopName = document.getElementById("pRegShopName").value.trim();
-  const category = document.getElementById("pRegCategory").value;
-  const phone = document.getElementById("pRegPhone").value.trim();
-  const password = document.getElementById("pRegPass").value.trim();
-
-  if (!ownerName || !shopName || phone.length !== 10 || !password) {
-    alert("Please fill all details and enter a valid 10-digit mobile number.");
-    return;
-  }
-
-  try {
-    const q = query(collection(db, "partners"), where("phone", "==", phone));
-    const existing = await getDocs(q);
-    if (!existing.empty) {
-      alert("This mobile number is already registered. Please login.");
-      return;
-    }
-
-    await addDoc(collection(db, "partners"), {
-      ownerName,
-      shopName,
-      category,
-      phone,
-      password,
-      approved: false,
-      shopId: "",
-      createdAt: Date.now()
+// Setup 6-digit OTP boxes auto-focus & backspace navigation
+(function initOtpBoxes() {
+  const boxes = document.querySelectorAll("#otpDigitInputs .otp-digit");
+  boxes.forEach((box, idx) => {
+    box.addEventListener("input", (e) => {
+      const val = e.target.value.replace(/\D/g, "");
+      e.target.value = val ? val[0] : "";
+      if (val && idx < boxes.length - 1) {
+        boxes[idx + 1].focus();
+      }
     });
+    box.addEventListener("keydown", (e) => {
+      if (e.key === "Backspace" && !e.target.value && idx > 0) {
+        boxes[idx - 1].focus();
+      }
+    });
+  });
+})();
 
-    alert("Registration submitted! Please contact GoNeed Admin to approve and link your shop.");
-    togglePartnerAuth("login");
-  } catch (err) {
-    alert("Error: " + err.message);
-  }
-};
+function startOtpTimer() {
+  const timerEl = document.getElementById("otpTimerText");
+  const sendBtn = document.getElementById("sendOtpBtn");
+  let seconds = 35;
+  if (sendBtn) sendBtn.disabled = true;
+  clearInterval(otpCountdownTimer);
 
-window.partnerLogin = async () => {
-  const phone = document.getElementById("pLoginPhone").value.trim();
-  const password = document.getElementById("pLoginPass").value.trim();
+  otpCountdownTimer = setInterval(() => {
+    seconds--;
+    if (seconds > 0) {
+      if (timerEl) timerEl.innerText = `Resend in ${seconds}s`;
+    } else {
+      clearInterval(otpCountdownTimer);
+      if (timerEl) timerEl.innerText = "Didn't receive OTP? Click Send OTP again.";
+      if (sendBtn) {
+        sendBtn.disabled = false;
+        sendBtn.innerText = "Resend OTP";
+      }
+    }
+  }, 1000);
+}
 
-  if (!phone || !password) {
-    alert("Please enter mobile number and password.");
+window.sendPartnerOTP = async () => {
+  const rawPhone = document.getElementById("pPhoneInput").value.replace(/\D/g, "");
+  if (rawPhone.length !== 10) {
+    alert("Please enter a valid 10-digit mobile number.");
     return;
   }
 
+  const sendBtn = document.getElementById("sendOtpBtn");
+  sendBtn.disabled = true;
+  sendBtn.innerText = "Sending...";
+
   try {
-    const q = query(collection(db, "partners"), where("phone", "==", phone), where("password", "==", password));
+    if (!window.partnerRecaptcha) {
+      window.partnerRecaptcha = new RecaptchaVerifier(auth, "recaptcha-container", {
+        size: "invisible"
+      });
+    }
+    const fullPhone = "+91" + rawPhone;
+    confirmationResultObj = await signInWithPhoneNumber(auth, fullPhone, window.partnerRecaptcha);
+
+    document.getElementById("otpVerifyBox").classList.remove("hidden");
+    sendBtn.innerText = "✓ OTP Sent";
+    startOtpTimer();
+    const firstBox = document.querySelector("#otpDigitInputs .otp-digit");
+    if (firstBox) firstBox.focus();
+  } catch (err) {
+    alert("SMS OTP Error: " + err.message);
+    sendBtn.disabled = false;
+    sendBtn.innerText = "Send OTP";
+  }
+};
+
+window.verifyPartnerOTP = async () => {
+  if (!confirmationResultObj) {
+    alert("Please request OTP first.");
+    return;
+  }
+
+  const boxes = document.querySelectorAll("#otpDigitInputs .otp-digit");
+  const code = Array.from(boxes).map(b => b.value.trim()).join("");
+  if (code.length !== 6) {
+    alert("Please enter all 6 digits of the SMS OTP.");
+    return;
+  }
+
+  const verifyBtn = document.getElementById("verifyOtpBtn");
+  verifyBtn.disabled = true;
+  verifyBtn.innerText = "Verifying...";
+
+  try {
+    await confirmationResultObj.confirm(code);
+    const phone = document.getElementById("pPhoneInput").value.replace(/\D/g, "");
+
+    const q = query(collection(db, "partners"), where("phone", "==", phone));
     const snap = await getDocs(q);
 
-    if (snap.empty) {
-      alert("Invalid mobile number or password.");
-      return;
+    if (!snap.empty) {
+      let partnerObj = null;
+      snap.forEach(d => { partnerObj = { id: d.id, ...d.data() }; });
+
+      if (!partnerObj.approved || !partnerObj.shopId) {
+        alert("Mobile verified! Your shop account is pending Admin approval & shop linking.");
+        verifyBtn.disabled = false;
+        verifyBtn.innerText = "Verify & Continue";
+        return;
+      }
+
+      localStorage.setItem("GoNeed_partner_session", JSON.stringify(partnerObj));
+      initPartnerDashboard(partnerObj);
+    } else {
+      const ownerName = document.getElementById("pRegOwner").value.trim();
+      const shopName = document.getElementById("pRegShopName").value.trim();
+      const category = document.getElementById("pRegCategory").value;
+
+      if (!ownerName || !shopName) {
+        alert("New Shop: Please fill Owner Name and Shop Name above, then click Verify again.");
+        verifyBtn.disabled = false;
+        verifyBtn.innerText = "Verify & Continue";
+        return;
+      }
+
+      await addDoc(collection(db, "partners"), {
+        ownerName,
+        shopName,
+        category,
+        phone,
+        verifiedOtp: true,
+        approved: false,
+        shopId: "",
+        createdAt: Date.now()
+      });
+
+      alert("OTP Verified & Shop Registered! Please ask GoNeed Admin to approve and link your shop.");
+      verifyBtn.disabled = false;
+      verifyBtn.innerText = "Verify & Continue";
     }
-
-    let partnerObj = null;
-    snap.forEach(d => { partnerObj = { id: d.id, ...d.data() }; });
-
-    if (!partnerObj.approved || !partnerObj.shopId) {
-      alert("Your partner account is pending Admin approval or shop linking.");
-      return;
-    }
-
-    localStorage.setItem("GoNeed_partner_session", JSON.stringify(partnerObj));
-    initPartnerDashboard(partnerObj);
   } catch (err) {
-    alert("Login error: " + err.message);
+    alert("Invalid OTP or Verification Failed: " + err.message);
+    verifyBtn.disabled = false;
+    verifyBtn.innerText = "Verify & Continue";
   }
 };
 
-window.partnerLogout = () => {
+window.partnerLogout = async () => {
   localStorage.removeItem("GoNeed_partner_session");
+  try { await signOut(auth); } catch (e) {}
   location.reload();
 };
 
 window.switchPartnerTab = (tabName, fromPop = false) => {
   const ordersView = document.getElementById("tabOrdersView");
   const menuView = document.getElementById("tabMenuView");
-  const profileView = document.getElementById("tabProfileView");
+  const payoutsView = document.getElementById("tabPayoutsView");
 
   const navOrders = document.getElementById("pNavOrders");
   const navMenu = document.getElementById("pNavMenu");
-  const navProfile = document.getElementById("pNavProfile");
+  const navPayouts = document.getElementById("pNavPayouts");
 
-  [ordersView, menuView, profileView].forEach(el => el.classList.add("hidden"));
-  [navOrders, navMenu, navProfile].forEach(el => el.classList.remove("active"));
+  [ordersView, menuView, payoutsView].forEach(el => el.classList.add("hidden"));
+  [navOrders, navMenu, navPayouts].forEach(el => el.classList.remove("active"));
 
   if (tabName === "menu") {
     menuView.classList.remove("hidden");
     navMenu.classList.add("active");
     if (!fromPop) window.history.pushState({ pTab: "menu" }, "");
-  } else if (tabName === "profile") {
-    profileView.classList.remove("hidden");
-    navProfile.classList.add("active");
-    if (!fromPop) window.history.pushState({ pTab: "profile" }, "");
+  } else if (tabName === "payouts") {
+    payoutsView.classList.remove("hidden");
+    navPayouts.classList.add("active");
+    if (!fromPop) window.history.pushState({ pTab: "payouts" }, "");
   } else {
     ordersView.classList.remove("hidden");
     navOrders.classList.add("active");
   }
 };
+
 function initPartnerDashboard(partnerObj) {
   currentPartner = partnerObj;
   currentShopDocId = partnerObj.shopId;
 
   document.getElementById("partnerAuthScreen").classList.add("hidden");
   document.getElementById("partnerDashboard").classList.remove("hidden");
-  document.getElementById("dashOwnerPhone").innerText = partnerObj.ownerName + " • " + partnerObj.phone;
+  document.getElementById("dashOwnerPhone").innerText = partnerObj.ownerName + " • +91 " + partnerObj.phone;
 
-  // Listen to linked shop data in real time
   onSnapshot(doc(db, "shops", currentShopDocId), (docSnap) => {
     if (!docSnap.exists()) return;
     currentShopData = { id: docSnap.id, ...docSnap.data() };
 
     document.getElementById("dashShopName").innerText = currentShopData.name || partnerObj.shopName;
+    document.getElementById("shopTimingLabel").innerText = currentShopData.shopTimings || "08:00 AM - 10:00 PM";
+
+    const timingInput = document.getElementById("editShopTiming");
+    if (timingInput && !timingInput.value) {
+      timingInput.value = currentShopData.shopTimings || "08:00 AM - 10:00 PM";
+    }
     const delInput = document.getElementById("editDeliveryTime");
     if (delInput && !delInput.value) {
       delInput.value = currentShopData.deliveryTime || "20-25 mins";
@@ -152,29 +225,31 @@ function initPartnerDashboard(partnerObj) {
 }
 
 function updateShopStatusUI(isOpen) {
-  const banner = document.getElementById("shopStatusBanner");
   const label = document.getElementById("shopStatusLabel");
-  const btn = document.getElementById("toggleShopOpenBtn");
+  const sub = document.getElementById("shopAcceptingSub");
+  const sw = document.getElementById("shopOpenSwitch");
 
+  if (sw) sw.checked = isOpen;
   if (isOpen) {
-    banner.className = "status-banner status-open";
     label.innerText = "Shop is OPEN";
-    btn.className = "btn btn-red";
-    btn.innerText = "Close Shop";
+    label.style.color = "#059669";
+    sub.innerText = "● Currently accepting orders";
+    sub.style.color = "#059669";
   } else {
-    banner.className = "status-banner status-closed";
     label.innerText = "Shop is CLOSED";
-    btn.className = "btn btn-green";
-    btn.innerText = "Open Shop";
+    label.style.color = "#dc2626";
+    sub.innerText = "● Not accepting new orders";
+    sub.style.color = "#dc2626";
   }
 }
 
 window.toggleShopStatus = async () => {
-  if (!currentShopDocId || !currentShopData) return;
-  const currentlyOpen = currentShopData.isOpen !== false;
+  if (!currentShopDocId) return;
+  const sw = document.getElementById("shopOpenSwitch");
+  const nextState = sw ? sw.checked : true;
   try {
     await updateDoc(doc(db, "shops", currentShopDocId), {
-      isOpen: !currentlyOpen
+      isOpen: nextState
     });
   } catch (err) {
     alert("Error updating shop status: " + err.message);
@@ -190,6 +265,7 @@ function listenToShopOrders(shopName) {
     let shopOrders = [];
     let todaySales = 0;
     let todayCount = 0;
+    let allTimeDeliveredSales = 0;
     const todayStr = new Date().toDateString();
 
     snap.forEach((docSnap) => {
@@ -205,6 +281,9 @@ function listenToShopOrders(shopName) {
           todayCount++;
           todaySales += shopSubTotal;
         }
+        if (data.status === "Delivered") {
+          allTimeDeliveredSales += shopSubTotal;
+        }
 
         shopOrders.push({
           id: docSnap.id,
@@ -217,9 +296,11 @@ function listenToShopOrders(shopName) {
 
     document.getElementById("pTodayOrdersCount").innerText = todayCount;
     document.getElementById("pTodaySalesTotal").innerText = "₹" + todaySales;
+    const allTimeEl = document.getElementById("pAllTimeSales");
+    if (allTimeEl) allTimeEl.innerText = "₹" + allTimeDeliveredSales;
 
     if (shopOrders.length === 0) {
-      ordersListEl.innerHTML = "<div class='card' style='text-align:center; color:#64748b;'>No orders for your shop yet.</div>";
+      ordersListEl.innerHTML = "<div class='card' style='text-align:center; color:#64748b; font-size:13px;'>No orders for your shop yet.</div>";
       return;
     }
 
@@ -232,15 +313,17 @@ function listenToShopOrders(shopName) {
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
             <strong>Order #${o.id.slice(0, 6).toUpperCase()}</strong>
-            <span class="badge ${o.status === 'Delivered' ? 'badge-in' : 'badge-out'}">${o.status}</span>
+            <span class="pill-stock ${o.status === 'Delivered' ? 'pill-in' : 'pill-out'}">${o.status}</span>
           </div>
           <div style="font-size:12px; color:#64748b; margin-bottom:8px;">Customer: ${o.customerName} • ${timeText}</div>
-          <div style="font-size:13px; background:#f8fafc; padding:8px 10px; border-radius:8px; margin-bottom:8px;">
+          <div style="font-size:13px; background:#f8fafc; padding:10px; border-radius:10px; margin-bottom:10px;">
             ${itemsHtml}
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <strong style="color:#083b27; font-size:15px;">Your Total: ₹${o.shopSubTotal}</strong>
-            ${o.status === "Pending" || o.status === "Accepted" ? `<button onclick="markOrderReady('${o.id}')" class="btn btn-amber" style="padding:6px 12px; font-size:12px;">Mark Food Ready</button>` : ""}
+            ${(o.status === "Pending" || o.status === "Accepted") && !o.shopReady
+              ? `<button onclick="markOrderReady('${o.id}')" class="btn btn-amber" style="padding:7px 12px; font-size:12px;">Mark Order Ready</button>`
+              : (o.shopReady ? `<span style="font-size:12px; color:#059669; font-weight:700;">✓ Marked Ready</span>` : "")}
           </div>
         </div>
       `;
@@ -250,44 +333,59 @@ function listenToShopOrders(shopName) {
 
 window.markOrderReady = async (orderId) => {
   try {
-    await updateDoc(doc(db, "orders", orderId), {
-      shopReady: true
-    });
-    alert("Order marked as Ready for Rider pickup!");
+    await updateDoc(doc(db, "orders", orderId), { shopReady: true });
   } catch (err) {
     alert("Error: " + err.message);
   }
 };
+
+let cachedMenuList = [];
+
 function renderPartnerMenu(menuList) {
+  cachedMenuList = menuList || [];
+  filterPartnerMenu();
+}
+
+window.filterPartnerMenu = () => {
   const container = document.getElementById("partnerMenuList");
+  const searchInput = document.getElementById("partnerMenuSearch");
   if (!container) return;
 
-  if (menuList.length === 0) {
+  const queryText = searchInput ? searchInput.value.toLowerCase().trim() : "";
+
+  if (cachedMenuList.length === 0) {
     container.innerHTML = "<p style='color:#64748b; font-size:13px;'>No items in your menu yet. Add one above!</p>";
     return;
   }
 
-  container.innerHTML = menuList.map((item, idx) => {
+  const filtered = cachedMenuList
+    .map((item, originalIdx) => ({ ...item, originalIdx }))
+    .filter(item => item.name.toLowerCase().includes(queryText));
+
+  if (filtered.length === 0) {
+    container.innerHTML = "<p style='color:#64748b; font-size:13px;'>No matching items found.</p>";
+    return;
+  }
+
+  container.innerHTML = filtered.map(item => {
     const inStock = item.inStock !== false;
     return `
       <div class="item-row">
-        <div style="flex:1;">
-          <div style="font-weight:700; font-size:14px;">${item.name}</div>
-          <div style="font-size:12px; color:#64748b; margin-top:2px;">
-            Price: <strong>₹${item.price}</strong>
-            <button onclick="editItemPrice(${idx})" style="margin-left:6px; padding:2px 7px; font-size:11px; border:1px solid #cbd5e1; border-radius:5px; background:#f8fafc; cursor:pointer;">Edit ₹</button>
-          </div>
+        <div style="flex:1; padding-right:8px;">
+          <div style="font-weight:700; font-size:14px; color:#0f172a;">${item.name}</div>
+          <div style="font-size:12px; color:#64748b; margin-top:2px;">₹${item.price}</div>
         </div>
-        <div style="display:flex; align-items:center; gap:6px;">
-          <button onclick="toggleItemStock(${idx})" class="btn ${inStock ? 'btn-green' : 'btn-red'}" style="padding:6px 10px; font-size:11px;">
-            ${inStock ? 'In Stock' : 'Out of Stock'}
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button onclick="toggleItemStock(${item.originalIdx})" class="pill-stock ${inStock ? 'pill-in' : 'pill-out'}">
+            ${inStock ? '● In Stock' : '● Out of Stock'}
           </button>
-          <button onclick="deleteShopMenuItem(${idx})" style="background:#fee2e2; color:#dc2626; border:none; border-radius:6px; padding:6px 8px; font-weight:700; cursor:pointer;">✕</button>
+          <button onclick="editItemPrice(${item.originalIdx})" title="Edit Price" style="background:#f1f5f9; border:none; border-radius:8px; padding:6px 8px; font-size:13px; cursor:pointer;">✏️</button>
+          <button onclick="deleteShopMenuItem(${item.originalIdx})" title="Delete" style="background:#fee2e2; color:#dc2626; border:none; border-radius:8px; padding:6px 8px; font-size:12px; font-weight:700; cursor:pointer;">✕</button>
         </div>
       </div>
     `;
   }).join("");
-}
+};
 
 window.addShopMenuItem = async () => {
   if (!currentShopDocId || !currentShopData) return;
@@ -296,7 +394,7 @@ window.addShopMenuItem = async () => {
   const desc = document.getElementById("newItemDesc").value.trim();
 
   if (!name || !price || price <= 0) {
-    alert("Please enter valid item name and price.");
+    alert("Please enter a valid item name and price.");
     return;
   }
 
@@ -314,7 +412,7 @@ window.addShopMenuItem = async () => {
     document.getElementById("newItemName").value = "";
     document.getElementById("newItemPrice").value = "";
     document.getElementById("newItemDesc").value = "";
-    alert("New item added to your menu!");
+    alert("Item added to menu!");
   } catch (err) {
     alert("Error adding item: " + err.message);
   }
@@ -330,7 +428,7 @@ window.editItemPrice = async (index) => {
   if (newPriceStr === null) return;
   const newPrice = Number(newPriceStr);
   if (!newPrice || newPrice <= 0) {
-    alert("Please enter a valid amount.");
+    alert("Please enter a valid price.");
     return;
   }
 
@@ -353,7 +451,7 @@ window.toggleItemStock = async (index) => {
   try {
     await updateDoc(doc(db, "shops", currentShopDocId), { menu: updatedMenu });
   } catch (err) {
-    alert("Error updating stock status: " + err.message);
+    alert("Error updating stock: " + err.message);
   }
 };
 
@@ -363,7 +461,7 @@ window.deleteShopMenuItem = async (index) => {
   const item = updatedMenu[index];
   if (!item) return;
 
-  if (!confirm(`Delete "${item.name}" from your menu?`)) return;
+  if (!confirm(`Delete "${item.name}" from menu?`)) return;
   updatedMenu.splice(index, 1);
   try {
     await updateDoc(doc(db, "shops", currentShopDocId), { menu: updatedMenu });
@@ -374,12 +472,16 @@ window.deleteShopMenuItem = async (index) => {
 
 window.saveShopSettings = async () => {
   if (!currentShopDocId) return;
-  const delTime = document.getElementById("editDeliveryTime").value.trim() || "20-25 mins";
+  const shopTimings = document.getElementById("editShopTiming").value.trim() || "08:00 AM - 10:00 PM";
+  const deliveryTime = document.getElementById("editDeliveryTime").value.trim() || "20-25 mins";
   try {
-    await updateDoc(doc(db, "shops", currentShopDocId), { deliveryTime: delTime });
-    alert("Shop settings updated!");
+    await updateDoc(doc(db, "shops", currentShopDocId), {
+      shopTimings,
+      deliveryTime
+    });
+    alert("Shop info saved!");
   } catch (err) {
-    alert("Error saving settings: " + err.message);
+    alert("Error saving info: " + err.message);
   }
 };
 
