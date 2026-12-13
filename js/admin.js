@@ -175,7 +175,7 @@ document.getElementById("add-shop-form").onsubmit = async (e) => {
   }
 };
 
-// 7. Manage, Edit & Delete Shops
+// 7. Manage, Edit & Delete Shops (With Photo Update)
 const manageShopsEl = document.getElementById("manage-shops-list");
 let liveShopsMap = {};
 
@@ -191,36 +191,66 @@ onSnapshot(collection(db, "shops"), (snapshot) => {
   snapshot.forEach(docSnap => {
     const shop = { id: docSnap.id, ...docSnap.data() };
     liveShopsMap[shop.id] = shop;
+    const menuCount = (shop.menu || []).length;
+    const thumbImg = shop.image || "icon.png";
 
     const row = document.createElement("div");
-    row.style = "display:flex; justify-content:space-between; align-items:center; padding:10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px;";
+    row.style = "display:flex; justify-content:space-between; align-items:center; padding:10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:8px;";
     row.innerHTML = `
-      <div>
-        <strong style="font-size:14px;">${shop.name}</strong>
-        <span style="display:block; font-size:12px; color:#64748b;">${shop.category} • ${shop.menu.length} items</span>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <img src="${thumbImg}" alt="${shop.name}" style="width:44px; height:44px; border-radius:8px; object-fit:cover; border:1px solid #cbd5e1;" />
+        <div>
+          <strong style="font-size:14px;">${shop.name}</strong>
+          <span style="display:block; font-size:12px; color:#64748b;">${shop.category} • ${menuCount} items</span>
+        </div>
       </div>
-      <div style="display:flex; gap:6px;">
-        <button onclick="editShopMenu('${shop.id}')" class="btn" style="background:#0284c7; color:#fff; padding:6px 10px; font-size:12px;">✏️ Edit</button>
-        <button onclick="removeShop('${shop.id}')" class="btn" style="background:#ef4444; color:#fff; padding:6px 10px; font-size:12px;">🗑️</button>
+      <div style="display:flex; gap:5px;">
+        <button onclick="changeShopPhoto('${shop.id}')" class="btn" style="background:#059669; color:#fff; padding:6px 9px; font-size:12px;">🖼️ Photo</button>
+        <button onclick="editShopMenu('${shop.id}')" class="btn" style="background:#0284c7; color:#fff; padding:6px 9px; font-size:12px;">✏️ Edit</button>
+        <button onclick="removeShop('${shop.id}')" class="btn" style="background:#ef4444; color:#fff; padding:6px 9px; font-size:12px;">🗑️</button>
       </div>
     `;
     manageShopsEl.appendChild(row);
   });
 });
 
+window.changeShopPhoto = async (shopId) => {
+  const shop = liveShopsMap[shopId];
+  if (!shop) return;
+
+  const newImgUrl = prompt("Paste new Photo URL for " + shop.name + ":", shop.image || "");
+  if (newImgUrl === null) return;
+  const cleanUrl = newImgUrl.trim();
+  if (!cleanUrl) {
+    alert("Please enter a valid image link.");
+    return;
+  }
+
+  try {
+    await updateDoc(doc(db, "shops", shopId), { image: cleanUrl });
+    alert("✅ Shop photo updated!");
+  } catch (err) {
+    alert("Error updating photo: " + err.message);
+  }
+};
+
 window.editShopMenu = async (shopId) => {
   const shop = liveShopsMap[shopId];
+  if (!shop) return;
+
   const newName = prompt("Edit Shop Name:", shop.name);
   if (!newName) return;
 
-  const currentMenuText = shop.menu.map(m => `${m.name} - ${m.price}`).join("\n");
+  const currentMenuText = (shop.menu || []).map(m => `${m.name} - ${m.price}`).join("\n");
   const updatedMenuText = prompt("Edit Menu (Item - Price):", currentMenuText);
-  if (!updatedMenuText) return;
+  if (updatedMenuText === null) return;
 
-  const updatedMenu = updatedMenuText.split("\n").map((line, index) => {
-    const parts = line.split("-");
-    return { id: "item_" + Date.now() + "_" + index, name: parts[0].trim(), price: parseInt(parts[1].trim()) || 50 };
-  });
+  const updatedMenu = updatedMenuText.trim() === ""
+    ? []
+    : updatedMenuText.split("\n").filter(l => l.includes("-")).map((line, index) => {
+        const parts = line.split("-");
+        return { id: "item_" + Date.now() + "_" + index, name: parts[0].trim(), price: parseInt(parts[1].trim()) || 50, inStock: true };
+      });
 
   await updateDoc(doc(db, "shops", shopId), { name: newName.trim(), menu: updatedMenu });
   alert("✅ Shop Updated!");
@@ -231,6 +261,7 @@ window.removeShop = async (shopId) => {
     await deleteDoc(doc(db, "shops", shopId));
   }
 };
+
 
 window.showPaymentQR = function(amount, orderId) {
   const adminUpiId = "piyushgaurav891@oksbi";
