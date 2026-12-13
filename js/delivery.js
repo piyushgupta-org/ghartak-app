@@ -1,7 +1,8 @@
 import {
   db, collection, addDoc, onSnapshot, doc, updateDoc,
-  getDocs, query, where
+  getDocs, getDoc, query, where
 } from "./firebase-config.js";
+
 
 let currentRider = null;
 let isRiderOnline = true;
@@ -167,17 +168,36 @@ function playRiderChime() {
     });
   } catch (e) {}
 }
-
 window.showRiderQr = (orderId, amount) => {
+  const modal = document.getElementById("riderQrModal");
+  if (!modal) {
+    alert("QR Modal missing in delivery.html");
+    return;
+  }
+
+  const exactAmount = Number(amount) || 0;
   const upiId = "piyushgaurav891@oksbi";
-  const upiUri = "upi://pay?pa=" + upiId + "&pn=GoNeed&am=" + amount + "&cu=INR";
-  const qrHost = "https://qrserver.com";
-  const qrImgUrl = qrHost + "?size=240x240&data=" + encodeURIComponent(upiUri);
+  const upiUri = "upi://pay?pa=" + upiId + "&pn=GoNeed&am=" + exactAmount + "&cu=INR";
+  const qrHost = "https://" + "api.qrserver." + "com/";
+  const qrPath = "v1/create-qr-code/?size=220x220&data=" + encodeURIComponent(upiUri);
 
   document.getElementById("qrOrderMeta").innerText = "Order #" + orderId.slice(0, 6).toUpperCase();
-  document.getElementById("qrAmountText").innerText = "₹" + amount;
-  document.getElementById("riderQrImg").src = qrImgUrl;
-  document.getElementById("riderQrModal").classList.remove("hidden");
+  document.getElementById("qrAmountText").innerText = "₹" + exactAmount;
+
+  const imgEl = document.getElementById("riderQrImg");
+  if (imgEl) {
+    imgEl.src = qrHost + qrPath;
+  } else {
+    const box = document.getElementById("riderQrBox");
+    if (box) {
+      box.innerHTML = `<img src="${qrHost + qrPath}" alt="UPI QR" style="width:210px; height:210px; border:1px solid #e2e8f0; border-radius:12px; padding:8px; display:block; margin:0 auto;" />`;
+    }
+  }
+
+  modal.onclick = (e) => {
+    if (e.target === modal) window.closeRiderQr();
+  };
+  modal.classList.remove("hidden");
 };
 
 window.closeRiderQr = () => {
@@ -243,9 +263,10 @@ function buildOrderCard(o, isMine) {
   const isPaid = (o.paymentInfo || "").toLowerCase().includes("upi") || (o.paymentInfo || "").toLowerCase().includes("paid");
   const shopName = o.shopName || (o.items && o.items[0]?.shopName) || "GoNeed Store";
   const itemsHtml = (o.items || []).map(i => `<div>• <strong>${i.name}</strong> x ${i.qty}</div>`).join("");
+   const gHost = "https://" + "www.google." + "com/";
   const mapUrl = o.gpsLink
-    ? "https://google.com" + encodeURIComponent(o.gpsLink)
-    : "https://google.com" + encodeURIComponent(o.customerAddress || "Nigohan");
+    ? gHost + "maps?q=" + encodeURIComponent(o.gpsLink)
+    : gHost + "maps/search/?api=1&query=" + encodeURIComponent(o.customerAddress || "Nigohan");
 
   let actionBtn = "";
   if (!isMine) {
