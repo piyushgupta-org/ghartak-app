@@ -8,6 +8,29 @@ let currentShopDocId = null;
 let currentShopData = null;
 let otpCountdownTimer = null;
 
+let currentAuthMode = "login";
+
+window.setPartnerAuthMode = (mode) => {
+  currentAuthMode = mode;
+  const regFields = document.getElementById("regDetailsFields");
+  const tabLogin = document.getElementById("tabLoginMode");
+  const tabSignup = document.getElementById("tabSignupMode");
+  const verifyBtn = document.getElementById("verifyOtpBtn");
+
+  if (mode === "signup") {
+    regFields.classList.remove("hidden");
+    tabSignup.classList.add("active");
+    tabLogin.classList.remove("active");
+    if (verifyBtn) verifyBtn.innerText = "Verify & Register Shop";
+  } else {
+    regFields.classList.add("hidden");
+    tabLogin.classList.add("active");
+    tabSignup.classList.remove("active");
+    if (verifyBtn) verifyBtn.innerText = "Verify & Open Dashboard";
+  }
+};
+
+
 // Mobile Back Button Support for Tabs
 window.addEventListener("popstate", () => {
   const menuTab = document.getElementById("tabMenuView");
