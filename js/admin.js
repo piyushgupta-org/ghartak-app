@@ -1,15 +1,15 @@
 // 1. Admin PIN Protection
 // const ADMIN_PIN = "1234"; 
 
-if (sessionStorage.getItem("isAdminLoggedIn") !== "true") {
-  const enteredPin = prompt("🔒 Enter Admin PIN:");
-  if (enteredPin === ADMIN_PIN) {
-    sessionStorage.setItem("isAdminLoggedIn", "true");
-  } else {
-    document.body.innerHTML = "<h2 style='text-align:center; margin-top:50px; color:red;'>❌ Wrong PIN</h2>";
-    throw new Error("Unauthorized");
-  }
-}
+// if (sessionStorage.getItem("isAdminLoggedIn") !== "true") {
+//   const enteredPin = prompt("🔒 Enter Admin PIN:");
+//   if (enteredPin === ADMIN_PIN) {
+//     sessionStorage.setItem("isAdminLoggedIn", "true");
+//   } else {
+//     document.body.innerHTML = "<h2 style='text-align:center; margin-top:50px; color:red;'>❌ Wrong PIN</h2>";
+//     throw new Error("Unauthorized");
+//   }
+// }
 
 import { db, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc } from "./firebase-config.js";
 
