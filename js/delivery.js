@@ -86,7 +86,6 @@ function loadLiveOrders() {
     orders.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
 
     orders.forEach((o) => {
-      // Exact same date logic as admin.js
       const orderDate = o.timestamp ? new Date(o.timestamp).toLocaleDateString('en-CA') : todayStr;
       if (orderDate !== todayStr) return;
 
@@ -94,30 +93,33 @@ function loadLiveOrders() {
       const rejectedList = o.rejectedBy || [];
 
       if (status === "delivered" || status === "cancelled") return;
-      if (status === "accepted" && o.riderId !== currentRider.id) return;
+      if (o.riderId && o.riderId !== currentRider.id) return;
       if (rejectedList.includes(currentRider.id)) return;
 
       const mapUrl = o.gpsLink ? ("https://" + "www.google." + "com/maps?q=" + o.gpsLink) : "";
       const timeStr = o.timestamp ? new Date(o.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "";
+      const shopBadge = o.shopReady ? `<span style="background:#dcfce7; color:#15803d; padding:2px 8px; border-radius:8px; font-size:11px; font-weight:700;">📦 Ready at Shop</span>` : "";
 
       listEl.innerHTML += `
         <div class="card">
-          <div style="display:flex; justify-content:space-between;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
             <strong>👤 ${o.customerName || "Customer"}</strong>
             <span style="color:#d97706; font-weight:bold;">${o.status} (${timeStr})</span>
           </div>
           <p style="margin:6px 0; font-size:14px;">📍 ${o.customerAddress || "No Address"}</p>
-          <p style="margin:6px 0; font-weight:bold; color:#059669;">💰 Total: ₹${o.grandTotal || 0} (${o.paymentInfo || "COD"})</p>
+          <p style="margin:6px 0; font-weight:bold; color:#059669;">💰 Total: ₹${o.grandTotal || 0} (${o.paymentInfo || "COD"}) ${shopBadge}</p>
           <div>
             <a href="tel:${o.customerPhone}" class="btn" style="background:#3b82f6;">📞 Call</a>
             ${mapUrl ? `<a href="${mapUrl}" target="_blank" class="btn" style="background:#f59e0b;">🗺️ Map</a>` : ""}
-            ${status !== "accepted" ? `
-              <button onclick="acceptOrder('${o.id}')" class="btn" style="background:#8b5cf6;">✅ Accept</button>
+            ${!o.riderId ? `
+              <button onclick="acceptOrder('${o.id}')" class="btn" style="background:#8b5cf6;">✅ Accept Delivery</button>
               <button onclick="rejectOrder('${o.id}')" class="btn" style="background:#ef4444;">❌ Reject</button>
+            ` : (status !== "out for delivery" ? `
+              <button onclick="pickupOrder('${o.id}')" class="btn" style="background:#0284c7;">📦 Picked Up</button>
             ` : `
               <button onclick="showQR('${o.grandTotal}', '${o.id}')" class="btn" style="background:#0284c7;">📱 Show QR</button>
               <button onclick="deliverOrder('${o.id}')" class="btn" style="background:#10b981;">✅ Delivered</button>
-            `}
+            `)}
           </div>
         </div>`;
     });
@@ -145,7 +147,16 @@ function loadMyStats() {
 }
 
 window.acceptOrder = async function(id) {
-  await updateDoc(doc(db, "orders", id), { status: "Accepted", riderId: currentRider.id, riderName: currentRider.name });
+  await updateDoc(doc(db, "orders", id), {
+    riderId: currentRider.id,
+    riderName: currentRider.name
+  });
+};
+
+window.pickupOrder = async function(id) {
+  await updateDoc(doc(db, "orders", id), {
+    status: "Out for Delivery"
+  });
 };
 
 window.rejectOrder = async function(id) {
@@ -160,12 +171,15 @@ window.rejectOrder = async function(id) {
 
 window.deliverOrder = async function(id) {
   if (confirm("Confirm order delivered and payment collected?")) {
-    await updateDoc(doc(db, "orders", id), { status: "Delivered" });
+    await updateDoc(doc(db, "orders", id), {
+      status: "Delivered",
+      deliveredAt: Date.now()
+    });
   }
 };
 
 window.showQR = function(amount, orderId) {
-  const adminUpiId = "piyushgaurav891@oksbi"; // Put your actual Admin UPI ID here
+  const adminUpiId = "piyushgaurav891@oksbi";
   const upiUrl = `upi://pay?pa=${adminUpiId}&pn=GoNeed&am=${amount}&cu=INR&tn=Order_${orderId}`;
   const qrApi = "https://" + "api.qrserver." + "com/v1/create-qr-code/?size=200x200&data=";
   document.getElementById("qrAmountText").innerText = `Amount: ₹${amount}`;
@@ -260,5 +274,3 @@ window.showQR = function(amount, orderId) {
     riderScanDone = true;
   });
 })();
-
-

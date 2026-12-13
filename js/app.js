@@ -1064,7 +1064,7 @@ renderShops(shopsData);
   });
 })();
 
-/* =========================================================
+/* /* =========================================================
    LIVE CUSTOMER ORDER NOTIFICATIONS & MESSAGE TONE
    ========================================================= */
 (function initCustomerLiveNotifications() {
@@ -1072,7 +1072,6 @@ renderShops(shopsData);
     navigator.serviceWorker.register("/sw.js").catch(() => {});
   }
 
-  // Ask notification permission on first interaction
   function requestNotifPermission() {
     if ("Notification" in window && Notification.permission === "default") {
       Notification.requestPermission().catch(() => {});
@@ -1081,7 +1080,6 @@ renderShops(shopsData);
   }
   document.addEventListener("click", requestNotifPermission, { once: true });
 
-  // Pleasant 2-tone notification chime (no external MP3 needed)
   window.playGoNeedTone = function () {
     try {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1092,8 +1090,8 @@ renderShops(shopsData);
       const osc1 = ctx.createOscillator();
       const gain1 = ctx.createGain();
       osc1.type = "sine";
-      osc1.frequency.setValueAtTime(587.33, now); // D5
-      osc1.frequency.setValueAtTime(880, now + 0.14); // A5
+      osc1.frequency.setValueAtTime(587.33, now);
+      osc1.frequency.setValueAtTime(880, now + 0.14);
       gain1.gain.setValueAtTime(0.18, now);
       gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
 
@@ -1123,7 +1121,6 @@ renderShops(shopsData);
     } catch (e) {}
   };
 
-  // Track customer's live orders in background and notify on status change
   const knownStatuses = {};
   let initialLoadDone = false;
 
@@ -1138,29 +1135,36 @@ renderShops(shopsData);
 
       const id = docSnap.id;
       const currentStatus = o.status || "Pending";
+      const riderAssigned = o.riderId ? "assigned" : "unassigned";
+      const stateSignature = `${currentStatus}_${riderAssigned}`;
 
       if (!initialLoadDone) {
-        knownStatuses[id] = currentStatus;
+        knownStatuses[id] = stateSignature;
         return;
       }
 
-          if (!(id in knownStatuses)) {
-        knownStatuses[id] = currentStatus;
+      if (!(id in knownStatuses)) {
+        knownStatuses[id] = stateSignature;
         window.showGoNeedNotification(
           "Order Placed! 🎉",
           `Your GoNeed order of ₹${o.grandTotal} has been received.`
         );
-      } else if (knownStatuses[id] !== currentStatus) {
-        knownStatuses[id] = currentStatus;
-        let msg = `Your GoNeed order status is now: ${currentStatus}`;
-        if (currentStatus === "Accepted") msg = "Your order has been accepted and is being prepared!";
-        if (currentStatus === "Out for Delivery") msg = "Our rider is on the way with your order!";
-        if (currentStatus === "Delivered") msg = "Your GoNeed order has been delivered. Enjoy!";
-        if (currentStatus === "Cancelled") msg = "Your order was cancelled. Contact support if needed.";
+      } else if (knownStatuses[id] !== stateSignature) {
+        const prevSig = knownStatuses[id];
+        knownStatuses[id] = stateSignature;
 
-        window.showGoNeedNotification(`Order ${currentStatus}`, msg);
+        if (currentStatus === "Cancelled") {
+          window.showGoNeedNotification("Order Cancelled", "Your order was cancelled. Contact support if needed.");
+        } else if (currentStatus === "Delivered") {
+          window.showGoNeedNotification("Order Delivered! ✅", "Your GoNeed order has been delivered. Enjoy!");
+        } else if (currentStatus === "Out for Delivery") {
+          window.showGoNeedNotification("Out for Delivery! 🛵", "Our rider is on the way with your order!");
+        } else if (prevSig.endsWith("_unassigned") && stateSignature.endsWith("_assigned")) {
+          window.showGoNeedNotification("Rider Assigned 🛵", "A GoNeed delivery partner has accepted your delivery.");
+        } else if (currentStatus === "Preparing" || currentStatus === "Accepted") {
+          window.showGoNeedNotification("Order Accepted by Shop 👨‍🍳", "The shop has accepted your order and started preparing it.");
+        }
       }
-
     });
 
     initialLoadDone = true;

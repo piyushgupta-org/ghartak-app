@@ -343,15 +343,25 @@ function listenToShopOrders(shopName) {
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <strong style="color:#083b27; font-size:15px;">Your Total: ₹${o.shopSubTotal}</strong>
-            ${(o.status === "Pending" || o.status === "Accepted") && !o.shopReady
-              ? `<button onclick="markOrderReady('${o.id}')" class="btn btn-amber" style="padding:7px 12px; font-size:12px;">Mark Order Ready</button>`
-              : (o.shopReady ? `<span style="font-size:12px; color:#059669; font-weight:700;">✓ Marked Ready</span>` : "")}
+            ${o.status === "Pending"
+              ? `<button onclick="acceptShopOrder('${o.id}')" class="btn btn-green" style="padding:7px 12px; font-size:12px;">Accept Order</button>`
+              : ((o.status === "Preparing" || o.status === "Accepted") && !o.shopReady
+                ? `<button onclick="markOrderReady('${o.id}')" class="btn btn-amber" style="padding:7px 12px; font-size:12px;">Mark Order Ready</button>`
+                : (o.shopReady ? `<span style="font-size:12px; color:#059669; font-weight:700;">✓ Marked Ready</span>` : ""))}
           </div>
         </div>
       `;
     }).join("");
   });
 }
+
+window.acceptShopOrder = async (orderId) => {
+  try {
+    await updateDoc(doc(db, "orders", orderId), { status: "Preparing" });
+  } catch (err) {
+    alert("Error: " + err.message);
+  }
+};
 
 window.markOrderReady = async (orderId) => {
   try {
@@ -593,7 +603,7 @@ window.addEventListener("DOMContentLoaded", () => {
         const shopTotal = myItems.reduce((s, i) => s + ((Number(i.price) || 0) * (Number(i.qty) || 1)), 0);
         notifyPartner(
           "New Order Received! 🔔",
-          `Order #${id.slice(0, 6).toUpperCase()} • ₹${shopTotal} (${myItems.length} Items) — Tap to prepare.`
+          `Order #${id.slice(0, 6).toUpperCase()} • ₹${shopTotal} (${myItems.length} Items) — Tap to accept.`
         );
       }
     });
@@ -601,4 +611,3 @@ window.addEventListener("DOMContentLoaded", () => {
     initialScanDone = true;
   });
 })();
-
