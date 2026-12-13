@@ -147,6 +147,29 @@ function playRestaurantBell() {
   } catch (e) {}
 }
 
+let allMyShopOrders = [];
+
+function getPartnerTodayStr() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function getPartnerOrderDateStr(ts) {
+  if (!ts) return "";
+  const dt = new Date(ts);
+  const y = dt.getFullYear();
+  const m = String(dt.getMonth() + 1).padStart(2, "0");
+  const d = String(dt.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+window.onPartnerDateChange = () => {
+  renderPartnerOrdersByDate();
+};
+
 function initPartnerDashboard(partnerObj) {
   currentPartner = partnerObj;
   currentShopDocId = String(partnerObj.shopId || "");
@@ -154,6 +177,11 @@ function initPartnerDashboard(partnerObj) {
   document.getElementById("partnerAuthScreen").classList.add("hidden");
   document.getElementById("partnerDashboard").classList.remove("hidden");
   document.getElementById("dashOwnerPhone").innerText = partnerObj.ownerName + " • +91 " + partnerObj.phone;
+
+  const dateInp = document.getElementById("partnerHistoryDate");
+  if (dateInp && !dateInp.value) {
+    dateInp.value = getPartnerTodayStr();
+  }
 
   onSnapshot(doc(db, "shops", currentShopDocId), (docSnap) => {
     if (!docSnap.exists()) return;
@@ -171,15 +199,11 @@ function startOrderListener(shopName) {
   if (ordersListenerStarted) return;
   ordersListenerStarted = true;
 
-  const ordersListEl = document.getElementById("partnerOrdersList");
   const seenOrderIds = new Set();
   let firstLoad = true;
-  const startOfToday = new Date().setHours(0, 0, 0, 0);
 
   onSnapshot(collection(db, "orders"), (snap) => {
-    let myShopOrders = [];
-    let todayCount = 0;
-    let todayRevenue = 0;
+    let collectedOrders = [];
     const cleanName = (shopName || "").trim().toLowerCase();
 
     snap.forEach((docSnap) => {
@@ -204,12 +228,7 @@ function startOrderListener(shopName) {
 
       const shopTotal = myItems.reduce((sum, i) => sum + ((Number(i.price) || 0) * (Number(i.qty) || 1)), 0);
 
-      if ((data.timestamp || 0) >= startOfToday) {
-        todayCount += 1;
-        todayRevenue += shopTotal;
-      }
-
-      myShopOrders.push({
+      collectedOrders.push({
         id: docSnap.id,
         ...data,
         myItems,
@@ -218,57 +237,73 @@ function startOrderListener(shopName) {
     });
 
     firstLoad = false;
-    document.getElementById("todayOrdCount").innerText = todayCount;
-    document.getElementById("todayOrdRev").innerText = "₹" + todayRevenue;
+    collectedOrders.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+    allMyShopOrders = collectedOrders;
 
-    const liveActiveCount = myShopOrders.filter(o => o.status !== "Delivered" && !o.shopReady).length;
+    const todayStr = getPartnerTodayStr();
+    const liveActiveCount = allMyShopOrders.filter(o =>
+      getPartnerOrderDateStr(o.timestamp) === todayStr && o.status !== "Delivered" && !o.shopReady
+    ).length;
     document.getElementById("navOrdersLabel").innerText = liveActiveCount > 0 ? `Live Orders (${liveActiveCount})` : "Live Orders";
 
-    if (myShopOrders.length === 0) {
-      ordersListEl.innerHTML = `<div class="card" style="text-align:center; color:#64748b; padding:28px 16px;">No food orders for your restaurant yet.</div>`;
-      return;
-    }
-
-    myShopOrders.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-
-    ordersListEl.innerHTML = myShopOrders.map(o => {
-      const dishesHtml = o.myItems.map(i => `<div>${i.qty}× ${i.name} <span style="color:#64748b; font-weight:500;">(₹${i.price * i.qty})</span></div>`).join("");
-      const timeStr = o.timestamp ? new Date(o.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
-
-      let statusBadge = `<span class="badge b-new">NEW ORDER</span>`;
-      if (o.status === "Delivered") statusBadge = `<span class="badge b-ready">DELIVERED</span>`;
-      else if (o.shopReady) statusBadge = `<span class="badge b-ready">READY FOR PICKUP</span>`;
-      else if (o.status === "Preparing" || o.status === "Accepted") statusBadge = `<span class="badge b-prep">PREPARING</span>`;
-
-      let actionBtn = "";
-      if (o.status === "Pending") {
-        actionBtn = `<button onclick="acceptShopOrder('${o.id}')" class="btn btn-green">Accept Order →</button>`;
-      } else if (!o.shopReady && o.status !== "Delivered") {
-        actionBtn = `<button onclick="markOrderReady('${o.id}')" class="btn btn-amber">📦 Mark Ready</button>`;
-      } else if (o.shopReady && o.status !== "Delivered") {
-        actionBtn = `<div style="text-align:center; font-size:13px; font-weight:700; color:#059669; padding:8px; background:#f0fdf4; border-radius:10px;">✓ Ready • Waiting for GoNeed Rider</div>`;
-      }
-
-      return `
-        <div class="card">
-          <div class="order-top">
-            <div>
-              <div class="ord-id">Order #${o.id.slice(0, 6).toUpperCase()}</div>
-              <div class="ord-cust">👤 ${o.customerName || "Customer"} • ${timeStr}</div>
-            </div>
-            ${statusBadge}
-          </div>
-          <div class="dish-list">${dishesHtml}</div>
-          <div class="ord-total-row">
-            <span>Total: ₹${o.shopTotal}</span>
-            <span style="font-size:12px; color:#64748b; font-weight:600;">${o.myItems.length} item(s)</span>
-          </div>
-          ${actionBtn}
-        </div>
-      `;
-    }).join("");
+    renderPartnerOrdersByDate();
   });
 }
+
+function renderPartnerOrdersByDate() {
+  const ordersListEl = document.getElementById("partnerOrdersList");
+  const dateInp = document.getElementById("partnerHistoryDate");
+  const selectedDate = (dateInp && dateInp.value) ? dateInp.value : getPartnerTodayStr();
+
+  const filteredOrders = allMyShopOrders.filter(o => getPartnerOrderDateStr(o.timestamp) === selectedDate);
+  const totalRevenue = filteredOrders.reduce((sum, o) => sum + (Number(o.shopTotal) || 0), 0);
+
+  document.getElementById("todayOrdCount").innerText = filteredOrders.length;
+  document.getElementById("todayOrdRev").innerText = "₹" + totalRevenue;
+
+  if (filteredOrders.length === 0) {
+    ordersListEl.innerHTML = `<div class="card" style="text-align:center; color:#64748b; padding:28px 16px;">No orders found for ${selectedDate}.</div>`;
+    return;
+  }
+
+  ordersListEl.innerHTML = filteredOrders.map(o => {
+    const dishesHtml = o.myItems.map(i => `<div>${i.qty}× ${i.name} <span style="color:#64748b; font-weight:500;">(₹${i.price * i.qty})</span></div>`).join("");
+    const timeStr = o.timestamp ? new Date(o.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+
+    let statusBadge = `<span class="badge b-new">NEW ORDER</span>`;
+    if (o.status === "Delivered") statusBadge = `<span class="badge b-ready">DELIVERED</span>`;
+    else if (o.shopReady) statusBadge = `<span class="badge b-ready">READY FOR PICKUP</span>`;
+    else if (o.status === "Preparing" || o.status === "Accepted") statusBadge = `<span class="badge b-prep">PREPARING</span>`;
+
+    let actionBtn = "";
+    if (o.status === "Pending") {
+      actionBtn = `<button onclick="acceptShopOrder('${o.id}')" class="btn btn-green">Accept Order →</button>`;
+    } else if (!o.shopReady && o.status !== "Delivered") {
+      actionBtn = `<button onclick="markOrderReady('${o.id}')" class="btn btn-amber">📦 Mark Ready</button>`;
+    } else if (o.shopReady && o.status !== "Delivered") {
+      actionBtn = `<div style="text-align:center; font-size:13px; font-weight:700; color:#059669; padding:8px; background:#f0fdf4; border-radius:10px;">✓ Ready • Waiting for GoNeed Rider</div>`;
+    }
+
+    return `
+      <div class="card">
+        <div class="order-top">
+          <div>
+            <div class="ord-id">Order #${o.id.slice(0, 6).toUpperCase()}</div>
+            <div class="ord-cust">👤 ${o.customerName || "Customer"} • ${timeStr}</div>
+          </div>
+          ${statusBadge}
+        </div>
+        <div class="dish-list">${dishesHtml}</div>
+        <div class="ord-total-row">
+          <span>Total: ₹${o.shopTotal}</span>
+          <span style="font-size:12px; color:#64748b; font-weight:600;">${o.myItems.length} item(s)</span>
+        </div>
+        ${actionBtn}
+      </div>
+    `;
+  }).join("");
+}
+
 
 window.acceptShopOrder = async (orderId) => {
   try {
