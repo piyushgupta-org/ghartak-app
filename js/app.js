@@ -1063,3 +1063,105 @@ renderShops(shopsData);
     window.location.href = domain + query;
   });
 })();
+
+/* =========================================================
+   LIVE CUSTOMER ORDER NOTIFICATIONS & MESSAGE TONE
+   ========================================================= */
+(function initCustomerLiveNotifications() {
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  }
+
+  // Ask notification permission on first interaction
+  function requestNotifPermission() {
+    if ("Notification" in window && Notification.permission === "default") {
+      Notification.requestPermission().catch(() => {});
+    }
+    document.removeEventListener("click", requestNotifPermission);
+  }
+  document.addEventListener("click", requestNotifPermission, { once: true });
+
+  // Pleasant 2-tone notification chime (no external MP3 needed)
+  window.playGoNeedTone = function () {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const now = ctx.currentTime;
+
+      const osc1 = ctx.createOscillator();
+      const gain1 = ctx.createGain();
+      osc1.type = "sine";
+      osc1.frequency.setValueAtTime(587.33, now); // D5
+      osc1.frequency.setValueAtTime(880, now + 0.14); // A5
+      gain1.gain.setValueAtTime(0.18, now);
+      gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+
+      osc1.connect(gain1);
+      gain1.connect(ctx.destination);
+      osc1.start(now);
+      osc1.stop(now + 0.46);
+    } catch (e) {}
+  };
+
+  window.showGoNeedNotification = async function (title, bodyText) {
+    window.playGoNeedTone();
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+
+    try {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (reg && reg.showNotification) {
+        reg.showNotification(title, {
+          body: bodyText,
+          icon: "/icon.png",
+          badge: "/icon.png",
+          vibrate: [200, 100, 200]
+        });
+      } else {
+        new Notification(title, { body: bodyText, icon: "/icon.png" });
+      }
+    } catch (e) {}
+  };
+
+  // Track customer's live orders in background and notify on status change
+  const knownStatuses = {};
+  let initialLoadDone = false;
+
+  onSnapshot(collection(db, "orders"), (snap) => {
+    const savedProfile = JSON.parse(localStorage.getItem("GoNeed_profile") || "null");
+    const myPhone = (savedProfile && savedProfile.phone) || localStorage.getItem("GoNeed_user_phone") || "";
+    if (!myPhone) return;
+
+    snap.forEach((docSnap) => {
+      const o = docSnap.data();
+      if (o.customerPhone !== myPhone) return;
+
+      const id = docSnap.id;
+      const currentStatus = o.status || "Pending";
+
+      if (!initialLoadDone) {
+        knownStatuses[id] = currentStatus;
+        return;
+      }
+
+      if (!(id in knownStatuses)) {
+        knownStatuses[id] = currentStatus;
+        window.showGoNeedNotification(
+          "Order Placed! 🎉",
+          `Order #${id.slice(0, 6).toUpperCase()} for ₹${o.grandTotal} has been received.`
+        );
+      } else if (knownStatuses[id] !== currentStatus) {
+        knownStatuses[id] = currentStatus;
+        let msg = `Your order #${id.slice(0, 6).toUpperCase()} status is now: ${currentStatus}`;
+        if (currentStatus === "Accepted") msg = "Your order has been accepted and is being prepared!";
+        if (currentStatus === "Out for Delivery") msg = "Our rider is on the way with your order!";
+        if (currentStatus === "Delivered") msg = "Your GoNeed order has been delivered. Enjoy!";
+        if (currentStatus === "Cancelled") msg = "Your order was cancelled. Contact support if needed.";
+
+        window.showGoNeedNotification(`Order ${currentStatus}`, msg);
+      }
+    });
+
+    initialLoadDone = true;
+  });
+})();
