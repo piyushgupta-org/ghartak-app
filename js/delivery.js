@@ -1,276 +1,399 @@
-import { db, collection, addDoc, query, where, getDocs, onSnapshot, doc, updateDoc } from "./firebase-config.js";
+import {
+  db, collection, addDoc, onSnapshot, doc, updateDoc,
+  getDocs, query, where
+} from "./firebase-config.js";
 
-let currentRider = JSON.parse(localStorage.getItem("GoNeed_rider")) || null;
+let currentRider = null;
+let isRiderOnline = true;
+let allRiderDeliveredOrders = [];
 
-if (currentRider) {
-  showDashboard();
+function getTodayDateString() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
 }
 
-window.toggleAuthForm = function(type) {
-  document.getElementById("loginFormBox").style.display = type === "login" ? "block" : "none";
-  document.getElementById("signupFormBox").style.display = type === "signup" ? "block" : "none";
+function getOrderDateString(timestamp) {
+  if (!timestamp) return "";
+  const dt = new Date(timestamp);
+  const y = dt.getFullYear();
+  const m = String(dt.getMonth() + 1).padStart(2, "0");
+  const d = String(dt.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+// Instant Auto-Login on App Open
+const savedSession = JSON.parse(localStorage.getItem("GoNeed_rider_session") || "null");
+if (savedSession && savedSession.id) {
+  initRiderDashboard(savedSession);
+} else {
+  document.getElementById("riderAuthScreen").classList.remove("hidden");
+}
+
+window.toggleRiderAuth = (mode) => {
+  document.getElementById("riderLoginBox").classList.toggle("hidden", mode === "signup");
+  document.getElementById("riderSignupBox").classList.toggle("hidden", mode !== "signup");
 };
 
-window.riderSignup = async function() {
-  const name = document.getElementById("regName").value.trim();
-  const phone = document.getElementById("regPhone").value.trim();
-  const password = document.getElementById("regPass").value.trim();
+window.riderSignup = async () => {
+  const name = document.getElementById("rRegName").value.trim();
+  const phone = document.getElementById("rRegPhone").value.replace(/\D/g, "");
+  const password = document.getElementById("rRegPass").value.trim();
 
-  if (!name || phone.length < 10 || !password) {
-    return alert("Please enter valid Name, 10-digit Mobile Number, and Password.");
+  if (!name || phone.length !== 10 || !password) {
+    alert("Please enter Name, 10-digit Mobile Number, and Password.");
+    return;
   }
 
-  const q = query(collection(db, "riders"), where("phone", "==", phone));
-  const existing = await getDocs(q);
-  if (!existing.empty) {
-    return alert("Mobile number already registered. Please Login.");
+  const btn = document.getElementById("rRegBtn");
+  btn.disabled = true;
+  btn.innerText = "Creating...";
+
+  try {
+    const q = query(collection(db, "riders"), where("phone", "==", phone));
+    const snap = await getDocs(q);
+    if (!snap.empty) {
+      alert("This mobile number is already registered. Please Login.");
+      toggleRiderAuth("login");
+      return;
+    }
+
+    await addDoc(collection(db, "riders"), {
+      name,
+      phone,
+      password,
+      approved: false,
+      status: "Pending",
+      isOnline: true,
+      createdAt: Date.now()
+    });
+
+    alert("Account Created! Ask GoNeed Admin to approve your account, then login.");
+    toggleRiderAuth("login");
+  } catch (err) {
+    alert("Error: " + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerText = "Create Rider Account";
   }
-
-  await addDoc(collection(db, "riders"), {
-    name,
-    phone,
-    password,
-    status: "Pending",
-    createdAt: Date.now()
-  });
-
-  alert("Account created! Please wait for Admin approval.");
-  toggleAuthForm("login");
 };
 
-window.riderLogin = async function() {
-  const phone = document.getElementById("loginPhone").value.trim();
-  const password = document.getElementById("loginPass").value.trim();
+window.riderLogin = async () => {
+  const phone = document.getElementById("rLoginPhone").value.replace(/\D/g, "");
+  const password = document.getElementById("rLoginPass").value.trim();
 
-  if (!phone || !password) return alert("Please enter Mobile Number and Password.");
-
-  const q = query(collection(db, "riders"), where("phone", "==", phone), where("password", "==", password));
-  const snap = await getDocs(q);
-
-  if (snap.empty) return alert("Invalid Mobile Number or Password.");
-
-  const riderDoc = snap.docs[0];
-  const riderData = riderDoc.data();
-
-  if (riderData.status !== "Approved") {
-    return alert("Your account is pending Admin approval.");
+  if (phone.length !== 10 || !password) {
+    alert("Please enter 10-digit Mobile Number and Password.");
+    return;
   }
 
-  currentRider = { id: riderDoc.id, name: riderData.name, phone: riderData.phone };
-  localStorage.setItem("GoNeed_rider", JSON.stringify(currentRider));
-  showDashboard();
+  try {
+    const q = query(collection(db, "riders"), where("phone", "==", phone), where("password", "==", password));
+    const snap = await getDocs(q);
+
+    if (snap.empty) {
+      alert("Invalid Mobile Number or Password.");
+      return;
+    }
+
+    let riderObj = null;
+    snap.forEach(d => { riderObj = { id: d.id, ...d.data() }; });
+
+    const isApproved =
+      riderObj.approved === true ||
+      riderObj.isApproved === true ||
+      (riderObj.status || "").toLowerCase() === "approved";
+
+    if (!isApproved) {
+      alert("Your account is waiting for Admin approval.");
+      return;
+    }
+
+    localStorage.setItem("GoNeed_rider_session", JSON.stringify(riderObj));
+    initRiderDashboard(riderObj);
+  } catch (err) {
+    alert("Login Error: " + err.message);
+  }
 };
 
-window.riderLogout = function() {
-  localStorage.removeItem("GoNeed_rider");
+window.riderLogout = () => {
+  localStorage.removeItem("GoNeed_rider_session");
   location.reload();
 };
 
-function showDashboard() {
-  document.getElementById("loginScreen").style.display = "none";
-  document.getElementById("riderDashboard").style.display = "block";
-  document.getElementById("welcomeRiderName").innerText = "🛵 " + currentRider.name;
-  loadLiveOrders();
-  loadMyStats();
-}
-
-function loadLiveOrders() {
-  const todayStr = new Date().toLocaleDateString('en-CA');
-
-  onSnapshot(collection(db, "orders"), (snapshot) => {
-    const listEl = document.getElementById("riderOrdersList");
-    listEl.innerHTML = "";
-    let orders = [];
-
-    snapshot.forEach(docSnap => orders.push({ id: docSnap.id, ...docSnap.data() }));
-    orders.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-
-    orders.forEach((o) => {
-      const orderDate = o.timestamp ? new Date(o.timestamp).toLocaleDateString('en-CA') : todayStr;
-      if (orderDate !== todayStr) return;
-
-      const status = (o.status || "Pending").toLowerCase();
-      const rejectedList = o.rejectedBy || [];
-
-      if (status === "delivered" || status === "cancelled") return;
-      if (o.riderId && o.riderId !== currentRider.id) return;
-      if (rejectedList.includes(currentRider.id)) return;
-
-      const mapUrl = o.gpsLink ? ("https://" + "www.google." + "com/maps?q=" + o.gpsLink) : "";
-      const timeStr = o.timestamp ? new Date(o.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "";
-      const shopBadge = o.shopReady ? `<span style="background:#dcfce7; color:#15803d; padding:2px 8px; border-radius:8px; font-size:11px; font-weight:700;">📦 Ready at Shop</span>` : "";
-
-      listEl.innerHTML += `
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong>👤 ${o.customerName || "Customer"}</strong>
-            <span style="color:#d97706; font-weight:bold;">${o.status} (${timeStr})</span>
-          </div>
-          <p style="margin:6px 0; font-size:14px;">📍 ${o.customerAddress || "No Address"}</p>
-          <p style="margin:6px 0; font-weight:bold; color:#059669;">💰 Total: ₹${o.grandTotal || 0} (${o.paymentInfo || "COD"}) ${shopBadge}</p>
-          <div>
-            <a href="tel:${o.customerPhone}" class="btn" style="background:#3b82f6;">📞 Call</a>
-            ${mapUrl ? `<a href="${mapUrl}" target="_blank" class="btn" style="background:#f59e0b;">🗺️ Map</a>` : ""}
-            ${!o.riderId ? `
-              <button onclick="acceptOrder('${o.id}')" class="btn" style="background:#8b5cf6;">✅ Accept Delivery</button>
-              <button onclick="rejectOrder('${o.id}')" class="btn" style="background:#ef4444;">❌ Reject</button>
-            ` : (status !== "out for delivery" ? `
-              <button onclick="pickupOrder('${o.id}')" class="btn" style="background:#0284c7;">📦 Picked Up</button>
-            ` : `
-              <button onclick="showQR('${o.grandTotal}', '${o.id}')" class="btn" style="background:#0284c7;">📱 Show QR</button>
-              <button onclick="deliverOrder('${o.id}')" class="btn" style="background:#10b981;">✅ Delivered</button>
-            `)}
-          </div>
-        </div>`;
-    });
-
-    if (listEl.innerHTML === "") listEl.innerHTML = "<p style='color:#666;'>No live delivery orders for today.</p>";
-  });
-}
-
-function loadMyStats() {
-  const todayStr = new Date().toLocaleDateString('en-CA');
-  onSnapshot(collection(db, "orders"), (snapshot) => {
-    let count = 0;
-    let total = 0;
-    snapshot.forEach((docSnap) => {
-      const o = docSnap.data();
-      const orderDate = o.timestamp ? new Date(o.timestamp).toLocaleDateString('en-CA') : "";
-      if (orderDate === todayStr && o.riderId === currentRider.id && (o.status || "").toLowerCase() === "delivered") {
-        count++;
-        total += Number(o.grandTotal || 0);
-      }
-    });
-    document.getElementById("myDeliveredCount").innerText = count;
-    document.getElementById("myTotalCollection").innerText = "₹" + total;
-  });
-}
-
-window.acceptOrder = async function(id) {
-  await updateDoc(doc(db, "orders", id), {
-    riderId: currentRider.id,
-    riderName: currentRider.name
-  });
-};
-
-window.pickupOrder = async function(id) {
-  await updateDoc(doc(db, "orders", id), {
-    status: "Out for Delivery"
-  });
-};
-
-window.rejectOrder = async function(id) {
-  if (confirm("Reject this order?")) {
-    const snap = await getDocs(query(collection(db, "orders")));
-    let currentRejected = [];
-    snap.forEach(d => { if (d.id === id) currentRejected = d.data().rejectedBy || []; });
-    if (!currentRejected.includes(currentRider.id)) currentRejected.push(currentRider.id);
-    await updateDoc(doc(db, "orders", id), { rejectedBy: currentRejected });
+window.switchRiderTab = (tab) => {
+  document.getElementById("tabLiveOrders").classList.toggle("hidden", tab !== "live");
+  document.getElementById("tabMyEarnings").classList.toggle("hidden", tab !== "earnings");
+  document.getElementById("navLiveBtn").classList.toggle("active", tab === "live");
+  document.getElementById("navEarnBtn").classList.toggle("active", tab === "earnings");
+  if (tab === "earnings") {
+    renderEarningsBySelectedDate();
   }
 };
 
-window.deliverOrder = async function(id) {
-  if (confirm("Confirm order delivered and payment collected?")) {
-    await updateDoc(doc(db, "orders", id), {
+window.toggleRiderDuty = async () => {
+  const sw = document.getElementById("dutyToggleSwitch");
+  isRiderOnline = sw ? sw.checked : true;
+  const txt = document.getElementById("dutyStatusText");
+  txt.innerText = isRiderOnline ? "🟢 You are ONLINE" : "🔴 You are OFFLINE";
+
+  if (currentRider && currentRider.id) {
+    updateDoc(doc(db, "riders", currentRider.id), { isOnline: isRiderOnline }).catch(() => {});
+  }
+};
+
+window.onRiderDateChange = () => {
+  renderEarningsBySelectedDate();
+};
+
+function playRiderChime() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+    [0, 0.2].forEach((offset, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.frequency.setValueAtTime(idx === 0 ? 660 : 880, now + offset);
+      gain.gain.setValueAtTime(0.22, now + offset);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.18);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + offset);
+      osc.stop(now + offset + 0.19);
+    });
+  } catch (e) {}
+}
+
+window.showRiderQr = (orderId, amount) => {
+  const upiId = "piyushgaurav891@oksbi";
+  const upiUri = "upi://pay?pa=" + upiId + "&pn=GoNeed&am=" + amount + "&cu=INR";
+  const qrHost = "https://qrserver.com";
+  const qrImgUrl = qrHost + "?size=240x240&data=" + encodeURIComponent(upiUri);
+
+  document.getElementById("qrOrderMeta").innerText = "Order #" + orderId.slice(0, 6).toUpperCase();
+  document.getElementById("qrAmountText").innerText = "₹" + amount;
+  document.getElementById("riderQrImg").src = qrImgUrl;
+  document.getElementById("riderQrModal").classList.remove("hidden");
+};
+
+window.closeRiderQr = () => {
+  document.getElementById("riderQrModal").classList.add("hidden");
+};
+
+function initRiderDashboard(riderObj) {
+  currentRider = riderObj;
+  document.getElementById("riderAuthScreen").classList.add("hidden");
+  document.getElementById("riderDashboard").classList.remove("hidden");
+  document.getElementById("dashRiderName").innerText = riderObj.name || "GoNeed Rider";
+  document.getElementById("dashRiderPhone").innerText = "+91 " + (riderObj.phone || "");
+
+  const dateInput = document.getElementById("riderHistoryDate");
+  if (dateInput && !dateInput.value) {
+    dateInput.value = getTodayDateString();
+  }
+
+  const seenIds = new Set();
+  let firstLoad = true;
+  const todayStr = getTodayDateString();
+
+  onSnapshot(collection(db, "orders"), (snap) => {
+    let myActive = [];
+    let openOrders = [];
+    let deliveredList = [];
+
+    snap.forEach((docSnap) => {
+      const o = { id: docSnap.id, ...docSnap.data() };
+      const orderDateStr = getOrderDateString(o.timestamp);
+      const isToday = orderDateStr === todayStr;
+
+      if (firstLoad) {
+        seenIds.add(o.id);
+      } else if (!seenIds.has(o.id) && !o.riderId && o.status !== "Cancelled" && o.status !== "Delivered") {
+        seenIds.add(o.id);
+        if (isRiderOnline) playRiderChime();
+      }
+
+      if (o.status === "Delivered" && o.riderId === currentRider.id) {
+        deliveredList.push(o);
+      } else if (o.riderId === currentRider.id && o.status !== "Cancelled") {
+        myActive.push(o);
+      } else if (!o.riderId && o.status !== "Cancelled" && o.status !== "Delivered" && isToday) {
+        openOrders.push(o);
+      }
+    });
+
+    firstLoad = false;
+    myActive.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+    openOrders.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+    deliveredList.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+    allRiderDeliveredOrders = deliveredList;
+
+    renderActiveOrders(myActive);
+    renderAvailableOrders(openOrders);
+    renderEarningsBySelectedDate();
+  });
+}
+
+function buildOrderCard(o, isMine) {
+  const isPaid = (o.paymentInfo || "").toLowerCase().includes("upi") || (o.paymentInfo || "").toLowerCase().includes("paid");
+  const shopName = o.shopName || (o.items && o.items[0]?.shopName) || "GoNeed Store";
+  const itemsHtml = (o.items || []).map(i => `<div>• <strong>${i.name}</strong> x ${i.qty}</div>`).join("");
+  const mapUrl = o.gpsLink
+    ? "https://google.com" + encodeURIComponent(o.gpsLink)
+    : "https://google.com" + encodeURIComponent(o.customerAddress || "Nigohan");
+
+  let actionBtn = "";
+  if (!isMine) {
+    actionBtn = `<button onclick="acceptOrder('${o.id}')" class="btn btn-primary">Accept Delivery</button>`;
+  } else if (o.status !== "Out for Delivery") {
+    actionBtn = `<button onclick="markPickedUp('${o.id}')" class="btn btn-amber">📦 Mark Picked Up</button>`;
+  } else if (isPaid) {
+    actionBtn = `<button onclick="completeDelivery('${o.id}', true, ${o.grandTotal})" class="btn btn-dark">✅ Complete Delivery</button>`;
+  } else {
+    actionBtn = `
+      <div style="display:flex; gap:8px;">
+        <button onclick="showRiderQr('${o.id}', ${o.grandTotal})" class="btn btn-amber" style="flex:1;">📱 Show QR</button>
+        <button onclick="completeDelivery('${o.id}', false, ${o.grandTotal})" class="btn btn-primary" style="flex:1.4;">✅ Delivered</button>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="card ${isMine ? 'my-active' : ''}">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong>Order #${o.id.slice(0, 6).toUpperCase()}</strong>
+        <span class="badge ${isPaid ? 'b-paid' : 'b-cod'}">${isPaid ? 'PAID ONLINE' : 'COLLECT COD ₹' + o.grandTotal}</span>
+      </div>
+      <div style="margin-top:6px;">
+        <span class="badge b-status">${o.status || 'Pending'}</span>
+        ${o.shopReady ? `<span class="badge b-paid" style="margin-left:4px;">✓ Food Ready</span>` : ""}
+      </div>
+
+      <div class="route-box">
+        <div class="route-row">
+          <div class="r-lbl">Pickup From</div>
+          <div class="r-val">🏪 ${shopName}</div>
+        </div>
+        <div class="route-row">
+          <div class="r-lbl">Deliver To</div>
+          <div class="r-val">👤 ${o.customerName || "Customer"}</div>
+          <div class="r-addr">📍 ${o.customerAddress || "No address provided"}</div>
+        </div>
+      </div>
+
+      <div class="items-box">${itemsHtml}</div>
+
+      <div class="action-row">
+        <a href="tel:${o.customerPhone}" class="mini-btn m-call">📞 Call Customer</a>
+        <a href="${mapUrl}" target="_blank" class="mini-btn m-map">🗺️ Open Map</a>
+      </div>
+
+      ${actionBtn}
+    </div>
+  `;
+}
+
+function renderActiveOrders(list) {
+  const box = document.getElementById("myActiveOrdersSection");
+  if (list.length === 0) {
+    box.innerHTML = "";
+    return;
+  }
+  box.innerHTML = `<div class="sec-head"><span>🔥 My Active Delivery</span></div>` + list.map(o => buildOrderCard(o, true)).join("");
+}
+
+function renderAvailableOrders(list) {
+  const box = document.getElementById("availableOrdersList");
+  document.getElementById("liveOrderCount").innerText = list.length;
+
+  if (!isRiderOnline) {
+    box.innerHTML = `<div class="card" style="text-align:center; color:#64748b;">You are Offline. Turn ON duty switch above to see orders.</div>`;
+    return;
+  }
+  if (list.length === 0) {
+    box.innerHTML = `<div class="card" style="text-align:center; color:#64748b;">No pending orders right now.</div>`;
+    return;
+  }
+  box.innerHTML = list.map(o => buildOrderCard(o, false)).join("");
+}
+
+function renderEarningsBySelectedDate() {
+  const dateInput = document.getElementById("riderHistoryDate");
+  const selectedDate = (dateInput && dateInput.value) ? dateInput.value : getTodayDateString();
+  const isToday = selectedDate === getTodayDateString();
+
+  const filtered = allRiderDeliveredOrders.filter(o => {
+    const orderDate = getOrderDateString(o.deliveredAt || o.timestamp);
+    return orderDate === selectedDate;
+  });
+
+  document.getElementById("todayDeliveredCount").innerText = filtered.length;
+  document.getElementById("deliveredCountLabel").innerText = isToday ? "Delivered Today" : "Delivered on Date";
+
+  const totalVal = filtered.reduce((sum, o) => sum + (Number(o.grandTotal) || 0), 0);
+  document.getElementById("todayCodTotal").innerText = "₹" + totalVal;
+  document.getElementById("deliveredTotalLabel").innerText = isToday ? "Order Value Today" : "Order Value";
+
+  const hist = document.getElementById("deliveredHistoryList");
+  if (filtered.length === 0) {
+    hist.innerHTML = `<div class="card" style="text-align:center; color:#64748b;">No deliveries completed on ${selectedDate}.</div>`;
+    return;
+  }
+  hist.innerHTML = filtered.map(o => {
+    const timeStr = o.deliveredAt || o.timestamp
+      ? new Date(o.deliveredAt || o.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      : "";
+    return `
+      <div class="card" style="padding:12px 14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong>#${o.id.slice(0, 6).toUpperCase()} • ${o.customerName}</strong>
+          <strong style="color:#059669;">₹${o.grandTotal}</strong>
+        </div>
+        <div style="font-size:12px; color:#64748b; margin-top:4px;">${o.customerAddress || ""} ${timeStr ? "• " + timeStr : ""}</div>
+      </div>
+    `;
+  }).join("");
+}
+
+window.acceptOrder = async (orderId) => {
+  if (!currentRider) return;
+  try {
+    await updateDoc(doc(db, "orders", orderId), {
+      riderId: currentRider.id,
+      riderName: currentRider.name || "Rider",
+      riderPhone: currentRider.phone || "",
+      status: "Accepted"
+    });
+  } catch (err) {
+    alert("Error: " + err.message);
+  }
+};
+
+window.markPickedUp = async (orderId) => {
+  try {
+    await updateDoc(doc(db, "orders", orderId), { status: "Out for Delivery" });
+  } catch (err) {
+    alert("Error: " + err.message);
+  }
+};
+
+window.completeDelivery = async (orderId, isPaid, amount) => {
+  const msg = isPaid
+    ? "Confirm order delivered to customer?"
+    : "Collect ₹" + amount + " Cash/UPI from customer and confirm delivery?";
+  if (!confirm(msg)) return;
+
+  try {
+    await updateDoc(doc(db, "orders", orderId), {
       status: "Delivered",
       deliveredAt: Date.now()
     });
+  } catch (err) {
+    alert("Error: " + err.message);
   }
 };
-
-window.showQR = function(amount, orderId) {
-  const adminUpiId = "piyushgaurav891@oksbi";
-  const upiUrl = `upi://pay?pa=${adminUpiId}&pn=GoNeed&am=${amount}&cu=INR&tn=Order_${orderId}`;
-  const qrApi = "https://" + "api.qrserver." + "com/v1/create-qr-code/?size=200x200&data=";
-  document.getElementById("qrAmountText").innerText = `Amount: ₹${amount}`;
-  document.getElementById("qrcode").innerHTML = `<img src="${qrApi + encodeURIComponent(upiUrl)}" style="width:200px; height:200px;" />`;
-  document.getElementById("qrModal").style.display = "flex";
-};
-
-/* =========================================================
-   RIDER NEW DELIVERY ALERT TONE & MOBILE NOTIFICATION
-   ========================================================= */
-(function initRiderDeliveryAlerts() {
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("/sw.js").catch(() => {});
-  }
-
-  document.addEventListener("click", () => {
-    if ("Notification" in window && Notification.permission === "default") {
-      Notification.requestPermission().catch(() => {});
-    }
-  }, { once: true });
-
-  function playRiderHorn() {
-    try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      const ctx = new AudioCtx();
-      const now = ctx.currentTime;
-
-      [0, 0.25].forEach((offset) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(660, now + offset);
-        osc.frequency.setValueAtTime(990, now + offset + 0.1);
-        gain.gain.setValueAtTime(0.25, now + offset);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.2);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now + offset);
-        osc.stop(now + offset + 0.21);
-      });
-    } catch (e) {}
-  }
-
-  async function notifyRider(title, bodyText) {
-    playRiderHorn();
-    if (!("Notification" in window) || Notification.permission !== "granted") return;
-    try {
-      const reg = await navigator.serviceWorker.getRegistration();
-      if (reg && reg.showNotification) {
-        reg.showNotification(title, {
-          body: bodyText,
-          icon: "/delivery.png",
-          badge: "/delivery.png",
-          vibrate: [250, 100, 250]
-        });
-      }
-    } catch (e) {}
-  }
-
-  const knownOrders = {};
-  let riderScanDone = false;
-
-  onSnapshot(collection(db, "orders"), (snap) => {
-    snap.forEach((docSnap) => {
-      const id = docSnap.id;
-      const o = docSnap.data();
-      const stateKey = `${o.status || "Pending"}_${o.shopReady ? "ready" : "wait"}`;
-
-      if (!riderScanDone) {
-        knownOrders[id] = stateKey;
-        return;
-      }
-
-      if (!(id in knownOrders) && o.status !== "Delivered" && o.status !== "Cancelled") {
-        knownOrders[id] = stateKey;
-        notifyRider(
-          "New Delivery Request! 🛵",
-          `Order #${id.slice(0, 6).toUpperCase()} • ₹${o.grandTotal} — Customer: ${o.customerName}.`
-        );
-      } else if (knownOrders[id] !== stateKey) {
-        knownOrders[id] = stateKey;
-        if (o.shopReady && o.status !== "Delivered" && o.status !== "Cancelled") {
-          notifyRider(
-            "Order Ready for Pickup! 📦",
-            `Order #${id.slice(0, 6).toUpperCase()} is packed and ready at the shop.`
-          );
-        }
-      }
-    });
-
-    riderScanDone = true;
-  });
-})();
