@@ -121,7 +121,7 @@
 
       <div class="stats-strip">
         <div>
-          Today's Orders: <strong id="todayOrdCount" style="color:#0f172a;">0</strong> •
+          Orders: <strong id="todayOrdCount" style="color:#0f172a;">0</strong> •
           Revenue: <strong id="todayOrdRev" style="color:#059669;">₹0</strong>
         </div>
         <button onclick="partnerLogout()" class="logout-mini">Logout</button>
@@ -130,6 +130,11 @@
 
     <!-- Tab 1: Live Orders -->
     <div id="tabOrdersView" class="container">
+            <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:10px 14px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:13px; font-weight:700; color:#334155;">📅 Orders Date:</span>
+        <input type="date" id="partnerHistoryDate" onchange="onPartnerDateChange()" style="padding:7px 10px; border:1.5px solid #cbd5e1; border-radius:10px; font-size:14px; font-weight:700; color:#0f172a; background:#f8fafc;" />
+      </div>
+
       <div id="partnerOrdersList"></div>
     </div>
 
