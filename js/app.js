@@ -147,8 +147,6 @@ function renderShops(shops) {
     shopsListEl.appendChild(card);
   });
 }
-
-
 let activeGrocerySubCat = "All";
 
 document.querySelectorAll(".g-sub-btn").forEach(btn => {
@@ -296,7 +294,6 @@ function renderMenuItems(menu) {
     const qty = cart[item.id] ? cart[item.id].qty : 0;
     const itemDiv = document.createElement("div");
     itemDiv.className = "z-dish-card";
-
     const hasPhoto = item.image && item.image.trim() !== "";
     const tagHTML = item.tag ? `<span class="z-dish-tag">★ ${item.tag}</span>` : "";
     const descHTML = item.desc ? `<p class="z-dish-desc">${item.desc}</p>` : "";
@@ -377,7 +374,6 @@ function renderButtonControls(item, qty) {
   }
 }
 
-
 function updateCart(itemId, change) {
   const item = currentShop.menu.find(m => m.id === itemId);
   if (!item) return;
@@ -388,7 +384,13 @@ function updateCart(itemId, change) {
   }
 
   if (!cart[itemId]) {
-    cart[itemId] = { ...item, qty: 0, shopName: currentShop.name };
+    cart[itemId] = {
+      ...item,
+      qty: 0,
+      shopId: String(currentShop.id || ""),
+      shopName: currentShop.name || "",
+      category: currentShop.category || "Food"
+    };
   }
 
   cart[itemId].qty += change;
@@ -398,8 +400,6 @@ function updateCart(itemId, change) {
   renderButtonControls(item, newQty);
   updateFloatingCart();
 }
-
-
 
 function updateFloatingCart() {
   const items = Object.values(cart);
@@ -507,26 +507,39 @@ document.getElementById("close-checkout").addEventListener("click", () => {
 
 document.getElementById("order-form").addEventListener("submit", async (e) => {
   e.preventDefault();
+  const items = Object.values(cart);
+  if (items.length === 0) {
+    alert("Your cart is empty!");
+    return;
+  }
+
   const submitBtn = document.getElementById("submit-order-btn");
   submitBtn.disabled = true;
   submitBtn.innerText = "Placing Order...";
 
-  const items = Object.values(cart);
-  const subTotal = items.reduce((sum, item) => sum + (item.price * item.qty), 0);
+  const subTotal = items.reduce((sum, item) => sum + ((Number(item.price) || 0) * (Number(item.qty) || 1)), 0);
   const { deliveryCharge, onlineDiscount, finalTotal } = calculateBill(subTotal);
+  const paySelect = document.getElementById("payment-method");
+
+  const activeShopId = currentShop ? String(currentShop.id) : String(items[0]?.shopId || "goneed_mart");
+  const activeShopName = currentShop ? currentShop.name : (items[0]?.shopName || "GoNeed Mart");
+  const isFoodOrder = Boolean(currentShop) || Boolean(items[0]?.shopId) || (items[0]?.category || "").toLowerCase().includes("food");
 
   const orderData = {
-    customerName: document.getElementById("cust-name").value,
-    customerPhone: document.getElementById("cust-phone").value,
-    customerAddress: document.getElementById("cust-address").value,
+    shopId: activeShopId,
+    shopName: activeShopName,
+    orderType: isFoodOrder ? "food" : "direct",
+    customerName: document.getElementById("cust-name").value.trim(),
+    customerPhone: document.getElementById("cust-phone").value.trim(),
+    customerAddress: document.getElementById("cust-address").value.trim(),
     items: items,
     subTotal: subTotal,
     deliveryFee: deliveryCharge,
     discount: onlineDiscount,
     grandTotal: finalTotal,
     status: "Pending",
-    paymentInfo: paymentSelect.value === "UPI Online" ? "UPI Online (Paid/Check App)" : "Cash on Delivery (COD)",
-    gpsLink: document.getElementById("cust-gps-link").value,
+    paymentInfo: (paySelect && paySelect.value === "UPI Online") ? "UPI Online (Paid/Check App)" : "Cash on Delivery (COD)",
+    gpsLink: document.getElementById("cust-gps-link")?.value || "",
     timestamp: Date.now()
   };
 
@@ -785,7 +798,6 @@ renderShops(shopsData);
     });
   }
 })();
-
 /* Zomato-Style Profile & Checkout Auto-Fill Logic */
 (function initZomatoStyleProfile() {
   const headerProfileBtn = document.getElementById("header-profile-btn");
@@ -1042,7 +1054,6 @@ renderShops(shopsData);
     updateFloatingCart();
   }
 })();
-
 /* Smart WhatsApp Prescription Message (Fixed URL) */
 (function initSmartRxWhatsApp() {
   const rxBtn = document.getElementById("ph-upload-rx-btn");
@@ -1064,9 +1075,7 @@ renderShops(shopsData);
   });
 })();
 
-/* /* =========================================================
-   LIVE CUSTOMER ORDER NOTIFICATIONS & MESSAGE TONE
-   ========================================================= */
+/* LIVE CUSTOMER ORDER NOTIFICATIONS & MESSAGE TONE */
 (function initCustomerLiveNotifications() {
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("/sw.js").catch(() => {});

@@ -7,7 +7,6 @@ let currentPartner = null;
 let currentShopDocId = null;
 let currentShopData = null;
 
-// Mobile Back Button Support
 window.addEventListener("popstate", () => {
   const menuTab = document.getElementById("tabMenuView");
   if (menuTab && !menuTab.classList.contains("hidden")) {
@@ -62,7 +61,6 @@ window.sendPartnerOTP = async () => {
     sendBtn.innerText = "Send OTP";
   }
 };
-
 window.partnerSignup = async () => {
   const ownerName = document.getElementById("pRegOwner").value.trim();
   const shopName = document.getElementById("pRegShopName").value.trim();
@@ -180,6 +178,7 @@ window.switchPartnerTab = (tabName, fromPop = false) => {
     navMenu.classList.remove("active");
   }
 };
+
 function initPartnerDashboard(partnerObj) {
   currentPartner = partnerObj;
   currentShopDocId = partnerObj.shopId;
@@ -234,11 +233,19 @@ function listenToShopOrders(shopName) {
 
   ordersUnsubscribe = onSnapshot(collection(db, "orders"), (snap) => {
     let shopOrders = [];
+    const cleanShopName = (shopName || "").trim().toLowerCase();
+    const myShopId = String(currentShopDocId || "");
 
     snap.forEach((docSnap) => {
       const data = docSnap.data();
       const items = data.items || [];
-      const matchingItems = items.filter(i => (i.shopName || "").toLowerCase() === (shopName || "").toLowerCase());
+      const orderMatchesId = myShopId && String(data.shopId || "") === myShopId;
+
+      const matchingItems = items.filter(i => {
+        const itemIdMatch = myShopId && String(i.shopId || "") === myShopId;
+        const itemNameMatch = cleanShopName && (i.shopName || "").trim().toLowerCase() === cleanShopName;
+        return itemIdMatch || itemNameMatch || orderMatchesId;
+      });
 
       if (matchingItems.length > 0 && data.status !== "Cancelled") {
         const shopSubTotal = matchingItems.reduce((sum, i) => sum + ((Number(i.price) || 0) * (Number(i.qty) || 1)), 0);
@@ -300,6 +307,7 @@ window.markOrderReady = async (orderId) => {
     alert("Error: " + err.message);
   }
 };
+
 function renderPartnerMenu(menuList) {
   const container = document.getElementById("partnerMenuList");
   if (!container) return;
@@ -463,14 +471,21 @@ window.addEventListener("DOMContentLoaded", () => {
 
   onSnapshot(collection(db, "orders"), (snap) => {
     const saved = JSON.parse(localStorage.getItem("GoNeed_partner_session") || "null");
-    if (!saved || !saved.shopName) return;
-    const myShopName = (currentShopData && currentShopData.name) || saved.shopName;
+    if (!saved || !saved.shopId) return;
+    const myShopName = ((currentShopData && currentShopData.name) || saved.shopName || "").trim().toLowerCase();
+    const myShopId = String(saved.shopId || "");
 
     snap.forEach((docSnap) => {
       const id = docSnap.id;
       const o = docSnap.data();
       const items = o.items || [];
-      const myItems = items.filter(i => (i.shopName || "").toLowerCase() === myShopName.toLowerCase());
+      const orderMatchesId = myShopId && String(o.shopId || "") === myShopId;
+
+      const myItems = items.filter(i => {
+        const itemIdMatch = myShopId && String(i.shopId || "") === myShopId;
+        const itemNameMatch = myShopName && (i.shopName || "").trim().toLowerCase() === myShopName;
+        return itemIdMatch || itemNameMatch || orderMatchesId;
+      });
       if (myItems.length === 0) return;
 
       if (!initialScanDone) {
