@@ -1144,15 +1144,15 @@ renderShops(shopsData);
         return;
       }
 
-      if (!(id in knownStatuses)) {
+          if (!(id in knownStatuses)) {
         knownStatuses[id] = currentStatus;
         window.showGoNeedNotification(
           "Order Placed! 🎉",
-          `Order #${id.slice(0, 6).toUpperCase()} for ₹${o.grandTotal} has been received.`
+          `Your GoNeed order of ₹${o.grandTotal} has been received.`
         );
       } else if (knownStatuses[id] !== currentStatus) {
         knownStatuses[id] = currentStatus;
-        let msg = `Your order #${id.slice(0, 6).toUpperCase()} status is now: ${currentStatus}`;
+        let msg = `Your GoNeed order status is now: ${currentStatus}`;
         if (currentStatus === "Accepted") msg = "Your order has been accepted and is being prepared!";
         if (currentStatus === "Out for Delivery") msg = "Our rider is on the way with your order!";
         if (currentStatus === "Delivered") msg = "Your GoNeed order has been delivered. Enjoy!";
@@ -1160,6 +1160,7 @@ renderShops(shopsData);
 
         window.showGoNeedNotification(`Order ${currentStatus}`, msg);
       }
+
     });
 
     initialLoadDone = true;
