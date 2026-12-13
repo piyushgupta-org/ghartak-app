@@ -39,8 +39,13 @@
     .dot { width: 10px; height: 10px; border-radius: 50%; background: #10b981; }
     .status-pill-btn.closed .dot { background: #ef4444; }
 
-    .stats-strip { margin-top: 12px; padding-top: 10px; border-top: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #475569; font-weight: 600; }
-    .logout-mini { background: #fee2e2; color: #dc2626; border: none; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; }
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .stat-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; text-align: center; box-shadow: 0 2px 6px rgba(15,23,42,0.03); }
+    .stat-val { font-size: 24px; font-weight: 800; color: #0f172a; line-height: 1.2; }
+    .stat-val.green { color: #059669; }
+    .stat-lbl { font-size: 12px; font-weight: 700; color: #64748b; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.4px; }
+    .logout-mini { background: #fee2e2; color: #dc2626; border: none; padding: 5px 11px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
+
 
     /* Container & Cards */
     .container { padding: 14px; max-width: 540px; margin: 0 auto; }
@@ -119,24 +124,32 @@
         </button>
       </div>
 
-      <div class="stats-strip">
-        <div>
-          Orders: <strong id="todayOrdCount" style="color:#0f172a;">0</strong> •
-          Revenue: <strong id="todayOrdRev" style="color:#059669;">₹0</strong>
-        </div>
+            <div style="margin-top:10px; display:flex; justify-content:flex-end;">
         <button onclick="partnerLogout()" class="logout-mini">Logout</button>
       </div>
     </div>
 
     <!-- Tab 1: Live Orders -->
     <div id="tabOrdersView" class="container">
-            <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:10px 14px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
+      <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:10px 14px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
         <span style="font-size:13px; font-weight:700; color:#334155;">📅 Orders Date:</span>
         <input type="date" id="partnerHistoryDate" onchange="onPartnerDateChange()" style="padding:7px 10px; border:1.5px solid #cbd5e1; border-radius:10px; font-size:14px; font-weight:700; color:#0f172a; background:#f8fafc;" />
       </div>
 
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div id="todayOrdCount" class="stat-val">0</div>
+          <div class="stat-lbl">📦 Total Orders</div>
+        </div>
+        <div class="stat-card">
+          <div id="todayOrdRev" class="stat-val green">₹0</div>
+          <div class="stat-lbl">💰 Total Revenue</div>
+        </div>
+      </div>
+
       <div id="partnerOrdersList"></div>
     </div>
+
 
     <!-- Tab 2: Menu & Stock -->
     <div id="tabMenuView" class="container hidden">
