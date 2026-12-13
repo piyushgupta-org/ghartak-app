@@ -6,60 +6,69 @@
   <title>GoNeed Partner - Shop Manager</title>
   <link rel="manifest" href="manifest-partner.json" />
   <link rel="apple-touch-icon" href="partner.png" />
-  <meta name="theme-color" content="#ffffff" />
+  <meta name="theme-color" content="#083b27" />
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #f8fafc; margin: 0; padding: 0 0 80px 0; color: #0f172a; }
+    body { background: #f1f5f9; margin: 0; padding: 0 0 84px 0; color: #0f172a; }
     .hidden { display: none !important; }
-    .auth-wrap { max-width: 400px; margin: 24px auto; background: #fff; padding: 28px 22px; border-radius: 20px; box-shadow: 0 8px 24px rgba(15,23,42,0.06); text-align: center; }
-    .auth-logo { width: 68px; height: 68px; border-radius: 16px; margin-bottom: 10px; box-shadow: 0 4px 12px rgba(8,59,39,0.15); }
-    .field-label { display: block; text-align: left; font-size: 12px; font-weight: 700; color: #334155; margin: 12px 0 4px 2px; }
+    .auth-wrap { max-width: 400px; margin: 20px auto; background: #fff; padding: 26px 20px; border-radius: 22px; box-shadow: 0 10px 30px rgba(15,23,42,0.08); text-align: center; }
+    .auth-logo { width: 64px; height: 64px; border-radius: 16px; margin-bottom: 8px; box-shadow: 0 4px 12px rgba(8,59,39,0.15); }
+    .mode-tabs { display: flex; background: #f1f5f9; padding: 4px; border-radius: 12px; margin: 14px 0 16px 0; }
+    .mode-tab { flex: 1; padding: 9px; border: none; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; background: transparent; color: #64748b; }
+    .mode-tab.active { background: #fff; color: #083b27; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+    .field-label { display: block; text-align: left; font-size: 12px; font-weight: 700; color: #334155; margin: 10px 0 4px 2px; }
     .input-box { width: 100%; padding: 12px 14px; border: 1.5px solid #e2e8f0; border-radius: 12px; font-size: 14px; background: #fff; outline: none; }
     .input-box:focus { border-color: #083b27; }
     .phone-row { display: flex; gap: 8px; align-items: center; }
-    .otp-grid { display: flex; justify-content: space-between; gap: 8px; margin: 10px 0; }
+    .otp-grid { display: flex; justify-content: space-between; gap: 6px; margin: 10px 0; }
     .otp-digit { width: 44px; height: 48px; text-align: center; font-size: 18px; font-weight: 800; border: 1.5px solid #cbd5e1; border-radius: 10px; background: #f8fafc; }
     .otp-digit:focus { border-color: #083b27; background: #fff; outline: none; }
-    .btn { padding: 12px 16px; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; font-size: 14px; transition: opacity 0.2s; }
+    .btn { padding: 12px 16px; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; font-size: 14px; transition: 0.2s; }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-primary { background: #083b27; color: #fff; width: 100%; }
     .btn-green { background: #059669; color: #fff; }
     .btn-amber { background: #d97706; color: #fff; }
-    .header { background: #083b27; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+    .header { background: linear-gradient(135deg, #083b27 0%, #0f5132 100%); color: #fff; padding: 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(8,59,39,0.18); }
     .container { max-width: 500px; margin: 0 auto; padding: 14px; }
-    .card { background: #fff; padding: 16px; border-radius: 16px; margin-bottom: 14px; border: 1px solid #f1f5f9; box-shadow: 0 2px 8px rgba(15,23,42,0.04); }
-    .switch { position: relative; display: inline-block; width: 52px; height: 28px; }
+    .card { background: #fff; padding: 16px; border-radius: 16px; margin-bottom: 14px; border: 1px solid #e2e8f0; box-shadow: 0 2px 8px rgba(15,23,42,0.03); }
+    .switch { position: relative; display: inline-block; width: 54px; height: 30px; }
     .switch input { opacity: 0; width: 0; height: 0; }
     .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #cbd5e1; transition: .3s; border-radius: 30px; }
-    .slider:before { position: absolute; content: ""; height: 22px; width: 22px; left: 3px; bottom: 3px; background-color: white; transition: .3s; border-radius: 50%; }
+    .slider:before { position: absolute; content: ""; height: 24px; width: 24px; left: 3px; bottom: 3px; background-color: white; transition: .3s; border-radius: 50%; }
     input:checked + .slider { background-color: #10b981; }
     input:checked + .slider:before { transform: translateX(24px); }
     .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
-    .stat-card { background: #fff; padding: 14px 16px; border-radius: 16px; border: 1px solid #f1f5f9; box-shadow: 0 2px 8px rgba(15,23,42,0.04); }
-    .pill-stock { padding: 5px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; border: none; cursor: pointer; }
+    .stat-card { background: #fff; padding: 14px 16px; border-radius: 16px; border: 1px solid #e2e8f0; }
+    .pill-stock { padding: 6px 11px; border-radius: 20px; font-size: 11px; font-weight: 700; border: none; cursor: pointer; }
     .pill-in { background: #dcfce7; color: #15803d; }
     .pill-out { background: #fee2e2; color: #b91c1c; }
     .item-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #f1f5f9; }
     .item-row:last-child { border-bottom: none; }
-    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 60px; background: #fff; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-around; align-items: center; z-index: 999; }
-    .nav-btn { background: none; border: none; color: #64748b; font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
-    .nav-btn.active { color: #083b27; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 62px; background: #fff; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-around; align-items: center; z-index: 999; }
+    .nav-btn { background: none; border: none; color: #64748b; font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 6px 16px; border-radius: 12px; }
+    .nav-btn.active { color: #083b27; background: #ecfdf5; }
   </style>
 </head>
 <body>
 
-    <!-- Partner OTP Registration & Login Screen -->
+    <!-- Partner OTP Login & Registration Screen -->
   <div id="partnerAuthScreen" class="auth-wrap">
     <img src="partner.png" alt="GoNeed Partner" class="auth-logo">
-    <h2 style="margin:4px 0; font-size:21px;">Partner Registration</h2>
-    <p style="color:#64748b; font-size:13px; margin:0 0 14px 0;">Verify mobile via OTP to login or register shop</p>
+    <h2 style="margin:4px 0; font-size:21px;">GoNeed Partner</h2>
+    <p style="color:#64748b; font-size:13px; margin:0;">Manage your shop, orders & inventory</p>
 
-    <div id="regDetailsFields">
-      <label class="field-label">Owner Name (For New Shop)</label>
+    <!-- Clean Switch Between Login & New Shop Registration -->
+    <div class="mode-tabs">
+      <button type="button" id="tabLoginMode" class="mode-tab active" onclick="setPartnerAuthMode('login')">Shop Login</button>
+      <button type="button" id="tabSignupMode" class="mode-tab" onclick="setPartnerAuthMode('signup')">New Shop Register</button>
+    </div>
+
+    <div id="regDetailsFields" class="hidden">
+      <label class="field-label">Owner Full Name</label>
       <input type="text" id="pRegOwner" class="input-box" placeholder="e.g. Rajesh Kumar">
 
       <label class="field-label">Shop / Restaurant Name</label>
-      <input type="text" id="pRegShopName" class="input-box" placeholder="e.g. Kumar Grocery & Sweet Mart">
+      <input type="text" id="pRegShopName" class="input-box" placeholder="e.g. Kumar Sweet Mart">
 
       <label class="field-label">Shop Category</label>
       <select id="pRegCategory" class="input-box">
@@ -71,15 +80,13 @@
 
     <label class="field-label">Mobile Number</label>
     <div class="phone-row">
-      <input type="tel" id="pPhoneInput" class="input-box" placeholder="+91 98765 43210" maxlength="10" style="flex:1;">
+      <input type="tel" id="pPhoneInput" class="input-box" placeholder="10-Digit Mobile Number" maxlength="10" style="flex:1;">
       <button id="sendOtpBtn" onclick="sendPartnerOTP()" class="btn btn-green" style="white-space:nowrap; padding:12px 14px;">Send OTP</button>
     </div>
 
-    <div id="recaptcha-container" style="margin-top:8px;"></div>
-
-    <!-- 6-Digit SMS OTP Section -->
+    <!-- 6-Digit WhatsApp OTP Section -->
     <div id="otpVerifyBox" class="hidden" style="margin-top:14px;">
-      <label class="field-label" style="text-align:center;">Enter 6-Digit SMS OTP</label>
+      <label class="field-label" style="text-align:center;">Enter 6-Digit WhatsApp OTP</label>
       <div class="otp-grid" id="otpDigitInputs">
         <input type="tel" maxlength="1" class="otp-digit" inputmode="numeric">
         <input type="tel" maxlength="1" class="otp-digit" inputmode="numeric">
@@ -89,7 +96,7 @@
         <input type="tel" maxlength="1" class="otp-digit" inputmode="numeric">
       </div>
       <div id="otpTimerText" style="font-size:12px; color:#64748b; margin-bottom:12px;">Resend in 35s</div>
-      <button id="verifyOtpBtn" onclick="verifyPartnerOTP()" class="btn btn-primary">Verify & Continue</button>
+      <button id="verifyOtpBtn" onclick="verifyPartnerOTP()" class="btn btn-primary">Verify & Open Dashboard</button>
     </div>
   </div>
 
@@ -97,10 +104,10 @@
   <div id="partnerDashboard" class="hidden">
     <div class="header">
       <div>
-        <div style="font-weight:800; font-size:16px;" id="dashShopName">GoNeed Partner</div>
-        <small style="color:#a7f3d0; font-size:11px;" id="dashOwnerPhone">Verified Shop</small>
+        <div style="font-weight:800; font-size:17px;" id="dashShopName">GoNeed Partner</div>
+        <small style="color:#a7f3d0; font-size:11px;" id="dashOwnerPhone">Verified Shop Partner</small>
       </div>
-      <button onclick="partnerLogout()" style="background:rgba(255,255,255,0.15); color:#fff; border:none; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">Logout</button>
+      <button onclick="partnerLogout()" style="background:rgba(255,255,255,0.16); color:#fff; border:none; padding:7px 12px; border-radius:9px; font-size:12px; font-weight:700; cursor:pointer;">Logout</button>
     </div>
 
     <div class="container">
@@ -109,7 +116,7 @@
         <div>
           <div id="shopStatusLabel" style="font-weight:800; font-size:16px; color:#059669;">Shop is OPEN</div>
           <div style="font-size:12px; color:#64748b; margin-top:2px;" id="shopTimingLabel">08:00 AM - 10:00 PM</div>
-          <div id="shopAcceptingSub" style="font-size:11px; color:#059669; font-weight:600; margin-top:4px;">● Currently accepting orders</div>
+          <div id="shopAcceptingSub" style="font-size:11px; color:#059669; font-weight:700; margin-top:4px;">● Accepting live orders</div>
         </div>
         <label class="switch">
           <input type="checkbox" id="shopOpenSwitch" checked onchange="toggleShopStatus()">
@@ -120,16 +127,30 @@
       <!-- Today's Orders & Sales Cards -->
       <div class="stat-grid">
         <div class="stat-card">
-          <div style="font-size:12px; color:#64748b; font-weight:600;">📦 Orders</div>
-          <div id="pTodayOrdersCount" style="font-size:22px; font-weight:800; margin-top:4px;">0</div>
+          <div style="font-size:12px; color:#64748b; font-weight:700;">📦 Today's Orders</div>
+          <div id="pTodayOrdersCount" style="font-size:24px; font-weight:800; margin-top:4px; color:#0f172a;">0</div>
         </div>
         <div class="stat-card">
-          <div style="font-size:12px; color:#64748b; font-weight:600;">📈 Sales</div>
-          <div id="pTodaySalesTotal" style="font-size:22px; font-weight:800; margin-top:4px; color:#059669;">₹0</div>
+          <div style="font-size:12px; color:#64748b; font-weight:700;">💰 Today's Sales</div>
+          <div id="pTodaySalesTotal" style="font-size:24px; font-weight:800; margin-top:4px; color:#059669;">₹0</div>
         </div>
       </div>
 
-            <!-- Tab 1: Live Shop Orders -->
+  <script>
+    // Instant session check before JS loads so dashboard opens immediately
+    (function() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("GoNeed_partner_session") || "null");
+        if (saved && saved.id && saved.shopId) {
+          document.getElementById("partnerAuthScreen").classList.add("hidden");
+          document.getElementById("partnerDashboard").classList.remove("hidden");
+          if (saved.shopName) document.getElementById("dashShopName").innerText = saved.shopName;
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+      <!-- Tab 1: Live Shop Orders -->
       <div id="tabOrdersView">
         <h3 style="font-size:15px; margin:6px 0 10px 2px; color:#334155;">Live Customer Orders</h3>
         <div id="partnerOrdersList">Loading orders...</div>
@@ -157,7 +178,7 @@
         <div class="card">
           <h3 style="margin:0 0 6px 0; font-size:15px;">Total Settlement Summary</h3>
           <p style="font-size:12px; color:#64748b; margin:0 0 10px 0;">All-time delivered orders revenue for your shop</p>
-          <div style="font-size:26px; font-weight:800; color:#083b27;" id="pAllTimeSales">₹0</div>
+          <div style="font-size:28px; font-weight:800; color:#083b27;" id="pAllTimeSales">₹0</div>
         </div>
 
         <div class="card">
