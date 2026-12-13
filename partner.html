@@ -2,13 +2,167 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>GoNeed Partner</title>
   <link rel="manifest" href="partner-manifest.json" />
+  <meta name="theme-color" content="#ffffff" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #f8fafc; color: #0f172a; padding-bottom: 82px; }
+    .hidden { display: none !important; }
+
+    /* Clean White Auth Screen */
+    .auth-wrap { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 20px; background: #f8fafc; }
+    .auth-card { background: #ffffff; border-radius: 20px; padding: 24px; max-width: 400px; width: 100%; margin: 0 auto; box-shadow: 0 4px 20px rgba(15,23,42,0.06); border: 1px solid #e2e8f0; }
+    .auth-logo { text-align: center; margin-bottom: 18px; }
+    .auth-badge { display: inline-block; background: #dcfce7; color: #15803d; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 99px; margin-bottom: 6px; }
+    .auth-logo h1 { color: #0f172a; font-size: 24px; font-weight: 800; }
+    .auth-logo p { color: #64748b; font-size: 13px; margin-top: 4px; }
+    .inp { width: 100%; padding: 13px 14px; border: 1.5px solid #cbd5e1; border-radius: 12px; font-size: 15px; margin-bottom: 12px; outline: none; background: #fff; }
+    .inp:focus { border-color: #059669; }
+    .btn { width: 100%; padding: 13px; border: none; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .btn-green { background: #059669; color: #fff; }
+    .btn-amber { background: #d97706; color: #fff; }
+    .btn-dark { background: #0f172a; color: #fff; }
+    .link-btn { background: none; border: none; color: #059669; font-weight: 700; font-size: 14px; width: 100%; margin-top: 14px; cursor: pointer; }
+
+    /* Clean White Header (Like Preview Image) */
+    .topbar { background: #ffffff; padding: 16px; position: sticky; top: 0; z-index: 50; border-bottom: 1px solid #e2e8f0; }
+    .top-brand { font-size: 12px; font-weight: 800; color: #059669; margin-bottom: 2px; }
+    .shop-head-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .shop-title { font-size: 20px; font-weight: 800; color: #0f172a; }
+    .shop-sub { font-size: 12px; color: #64748b; margin-top: 2px; }
+
+    /* Shop Open/Close Pill Switch */
+    .status-pill-btn { display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 99px; border: 1.5px solid #bbf7d0; background: #f0fdf4; color: #15803d; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .status-pill-btn.closed { border-color: #fecaca; background: #fef2f2; color: #dc2626; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #10b981; }
+    .status-pill-btn.closed .dot { background: #ef4444; }
+
+    .stats-strip { margin-top: 12px; padding-top: 10px; border-top: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #475569; font-weight: 600; }
+    .logout-mini { background: #fee2e2; color: #dc2626; border: none; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; }
+
+    /* Container & Cards */
+    .container { padding: 14px; max-width: 540px; margin: 0 auto; }
+    .card { background: #ffffff; border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(15,23,42,0.04); border: 1px solid #e2e8f0; }
+    .order-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+    .ord-id { font-size: 16px; font-weight: 800; color: #0f172a; }
+    .ord-cust { font-size: 12px; color: #64748b; margin-top: 2px; }
+    .badge { padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 800; }
+    .b-new { background: #fef3c7; color: #b45309; }
+    .b-prep { background: #e0f2fe; color: #0369a1; }
+    .b-ready { background: #dcfce7; color: #15803d; }
+
+    .dish-list { border-top: 1px solid #f1f5f9; border-bottom: 1px solid #f1f5f9; padding: 10px 0; margin: 8px 0 12px; font-size: 14px; color: #1e293b; }
+    .dish-list div { padding: 3px 0; font-weight: 600; }
+    .ord-total-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 15px; font-weight: 800; color: #0f172a; }
+
+        /* Menu & Stock Manager */
+    .add-box { display: grid; grid-template-columns: 1.6fr 1fr auto; gap: 8px; margin-bottom: 14px; }
+    .add-inp { width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 14px; outline: none; }
+    .add-inp:focus { border-color: #059669; }
+    .item-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #f1f5f9; }
+    .item-row:last-child { border-bottom: none; }
+    .stock-pill { border: none; padding: 6px 10px; border-radius: 99px; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .in-stk { background: #dcfce7; color: #15803d; }
+    .out-stk { background: #fee2e2; color: #dc2626; }
+    .icon-btn { border: none; border-radius: 8px; padding: 6px 9px; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+    /* Bottom 2-Tab Navigation */
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #ffffff; border-top: 1px solid #e2e8f0; display: flex; height: 66px; z-index: 60; }
+    .nav-btn { flex: 1; background: none; border: none; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #64748b; font-size: 12px; font-weight: 700; gap: 4px; cursor: pointer; }
+    .nav-btn.active { color: #059669; }
+    .nav-ico { font-size: 20px; }
+  </style>
 </head>
-<body style="font-family:sans-serif; padding:24px; text-align:center;">
-  <h2>GoNeed Partner</h2>
-  <p>Setting up fresh restaurant dashboard...</p>
+<body>
+
+  <!-- Login / Signup Screen (No OTP Hassle) -->
+  <div id="partnerAuthScreen" class="auth-wrap hidden">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <span class="auth-badge">🍔 FOR RESTAURANTS</span>
+        <h1>GoNeed Partner</h1>
+        <p>Manage your restaurant orders & live menu</p>
+      </div>
+
+      <div id="partnerLoginBox">
+        <input id="pLoginPhone" class="inp" type="tel" maxlength="10" placeholder="10-digit Mobile Number" />
+        <input id="pLoginPass" class="inp" type="password" placeholder="Password" />
+        <button onclick="partnerLogin()" class="btn btn-green">Login to Restaurant</button>
+        <button onclick="togglePartnerAuth('signup')" class="link-btn">New Restaurant? Register Here</button>
+      </div>
+
+      <div id="partnerSignupBox" class="hidden">
+        <input id="pRegOwner" class="inp" type="text" placeholder="Owner Full Name" />
+        <input id="pRegShopName" class="inp" type="text" placeholder="Restaurant Name" />
+        <input id="pRegPhone" class="inp" type="tel" maxlength="10" placeholder="10-digit Mobile Number" />
+        <input id="pRegPass" class="inp" type="password" placeholder="Create Password" />
+        <button id="regSubmitBtn" onclick="partnerSignup()" class="btn btn-dark">Create Restaurant Account</button>
+        <button onclick="togglePartnerAuth('login')" class="link-btn">Already Registered? Login</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Restaurant Dashboard -->
+  <div id="partnerDashboard" class="hidden">
+    <div class="topbar">
+      <div class="top-brand">GoNeed Partner • Food</div>
+      <div class="shop-head-row">
+        <div>
+          <div id="dashShopName" class="shop-title">Restaurant Name</div>
+          <div id="dashOwnerPhone" class="shop-sub">Owner • Phone</div>
+        </div>
+        <button id="shopStatusBtn" onclick="toggleShopStatus()" class="status-pill-btn">
+          <span id="shopStatusText">Shop OPEN</span>
+          <span class="dot"></span>
+        </button>
+      </div>
+
+      <div class="stats-strip">
+        <div>
+          Today's Orders: <strong id="todayOrdCount" style="color:#0f172a;">0</strong> •
+          Revenue: <strong id="todayOrdRev" style="color:#059669;">₹0</strong>
+        </div>
+        <button onclick="partnerLogout()" class="logout-mini">Logout</button>
+      </div>
+    </div>
+
+    <!-- Tab 1: Live Orders -->
+    <div id="tabOrdersView" class="container">
+      <div id="partnerOrdersList"></div>
+    </div>
+
+    <!-- Tab 2: Menu & Stock -->
+    <div id="tabMenuView" class="container hidden">
+      <div class="card">
+        <div style="font-size:14px; font-weight:800; margin-bottom:10px; color:#0f172a;">➕ Add New Dish</div>
+        <div class="add-box">
+          <input id="newItemName" class="add-inp" type="text" placeholder="Dish Name" />
+          <input id="newItemPrice" class="add-inp" type="number" placeholder="Price ₹" />
+          <button onclick="addShopMenuItem()" class="btn btn-green" style="padding:10px 14px;">Add</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:14px; font-weight:800; margin-bottom:6px; color:#0f172a;">🍽️ Your Menu & Stock</div>
+        <div id="partnerMenuList"></div>
+      </div>
+    </div>
+
+    <!-- Bottom 2-Tab Navigation -->
+    <div class="bottom-nav">
+      <button id="pNavOrders" class="nav-btn active" onclick="switchPartnerTab('orders')">
+        <span class="nav-ico">📋</span>
+        <span id="navOrdersLabel">Live Orders</span>
+      </button>
+      <button id="pNavMenu" class="nav-btn" onclick="switchPartnerTab('menu')">
+        <span class="nav-ico">🍽️</span>
+        <span>Menu & Stock</span>
+      </button>
+    </div>
+  </div>
+
   <script type="module" src="js/partner.js"></script>
 </body>
 </html>
