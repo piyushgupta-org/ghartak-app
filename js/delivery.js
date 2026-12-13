@@ -418,3 +418,60 @@ window.completeDelivery = async (orderId, isPaid, amount) => {
     alert("Error: " + err.message);
   }
 };
+
+
+/* Mobile Back Button Step-by-Step Navigation */
+(function initRiderBackNav() {
+  let backDepth = 0;
+
+  const origSwitchTab = window.switchRiderTab;
+  window.switchRiderTab = (tab, fromBack = false) => {
+    origSwitchTab(tab);
+    if (tab === "earnings" && !fromBack && backDepth === 0) {
+      backDepth = 1;
+      window.history.pushState({ rStep: "earnings" }, "");
+    } else if (tab === "live" && !fromBack && backDepth > 0) {
+      backDepth = 0;
+    }
+  };
+
+  const origShowQr = window.showRiderQr;
+  window.showRiderQr = (orderId, amount) => {
+    origShowQr(orderId, amount);
+    backDepth += 1;
+    window.history.pushState({ rStep: "qr" }, "");
+  };
+
+  const origToggleAuth = window.toggleRiderAuth;
+  window.toggleRiderAuth = (mode, fromBack = false) => {
+    origToggleAuth(mode);
+    if (mode === "signup" && !fromBack && backDepth === 0) {
+      backDepth = 1;
+      window.history.pushState({ rStep: "signup" }, "");
+    } else if (mode === "login" && !fromBack && backDepth > 0) {
+      backDepth = 0;
+    }
+  };
+
+  window.addEventListener("popstate", () => {
+    if (backDepth <= 0) return;
+    backDepth = Math.max(0, backDepth - 1);
+
+    const qrModal = document.getElementById("riderQrModal");
+    if (qrModal && !qrModal.classList.contains("hidden")) {
+      window.closeRiderQr();
+      return;
+    }
+
+    const earnTab = document.getElementById("tabMyEarnings");
+    if (earnTab && !earnTab.classList.contains("hidden")) {
+      window.switchRiderTab("live", true);
+      return;
+    }
+
+    const signupBox = document.getElementById("riderSignupBox");
+    if (signupBox && !signupBox.classList.contains("hidden")) {
+      window.toggleRiderAuth("login", true);
+    }
+  });
+})();

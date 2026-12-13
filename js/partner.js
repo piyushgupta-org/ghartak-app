@@ -392,3 +392,47 @@ window.deleteShopMenuItem = async (index) => {
     alert("Error: " + err.message);
   }
 };
+
+
+/* Mobile Back Button Step-by-Step Navigation */
+(function initPartnerBackNav() {
+  let onSubScreen = false;
+
+  const origSwitch = window.switchPartnerTab;
+  window.switchPartnerTab = (tabName, fromBack = false) => {
+    origSwitch(tabName);
+    if (tabName === "menu" && !fromBack && !onSubScreen) {
+      onSubScreen = true;
+      window.history.pushState({ pStep: "menu" }, "");
+    } else if (tabName === "orders" && !fromBack && onSubScreen) {
+      onSubScreen = false;
+    }
+  };
+
+  const origToggleAuth = window.togglePartnerAuth;
+  window.togglePartnerAuth = (mode, fromBack = false) => {
+    origToggleAuth(mode);
+    if (mode === "signup" && !fromBack && !onSubScreen) {
+      onSubScreen = true;
+      window.history.pushState({ pStep: "signup" }, "");
+    } else if (mode === "login" && !fromBack && onSubScreen) {
+      onSubScreen = false;
+    }
+  };
+
+  window.addEventListener("popstate", () => {
+    if (!onSubScreen) return;
+    onSubScreen = false;
+
+    const menuView = document.getElementById("tabMenuView");
+    if (menuView && !menuView.classList.contains("hidden")) {
+      window.switchPartnerTab("orders", true);
+    }
+
+    const signupBox = document.getElementById("partnerSignupBox");
+    if (signupBox && !signupBox.classList.contains("hidden")) {
+      window.togglePartnerAuth("login", true);
+    }
+  });
+})();
+

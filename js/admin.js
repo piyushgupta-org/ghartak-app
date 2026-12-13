@@ -667,3 +667,40 @@ onSnapshot(collection(db, "partners"), (snapshot) => {
     listEl.innerHTML = "<p style='color:#666;'>No shop partners registered yet.</p>";
   }
 });
+
+
+/* Mobile Back Button Step-by-Step Navigation */
+(function initAdminBackNav() {
+  let adminStepActive = false;
+
+  const origShowQr = window.showPaymentQR;
+  if (typeof origShowQr === "function") {
+    window.showPaymentQR = function (amount, orderId) {
+      origShowQr(amount, orderId);
+      adminStepActive = true;
+      window.history.pushState({ aStep: "qr" }, "");
+    };
+  }
+
+  window.addEventListener("scroll", () => {
+    if (window.scrollY > 300 && !adminStepActive) {
+      adminStepActive = true;
+      window.history.pushState({ aStep: "scroll" }, "");
+    }
+  }, { passive: true });
+
+  window.addEventListener("popstate", () => {
+    if (!adminStepActive) return;
+    adminStepActive = false;
+
+    const qrModal = document.getElementById("qrModal");
+    if (qrModal && qrModal.style.display === "flex") {
+      qrModal.style.display = "none";
+      return;
+    }
+
+    if (window.scrollY > 100) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  });
+})();
