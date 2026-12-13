@@ -115,25 +115,39 @@ function renderShops(shops) {
   }
 
   shops.forEach(shop => {
+    const isOpen = shop.isOpen !== false;
     const card = document.createElement("div");
     card.className = "shop-card";
+    if (!isOpen) {
+      card.style.opacity = "0.65";
+      card.style.filter = "grayscale(40%)";
+    }
     card.innerHTML = `
       <div class="shop-img-wrapper">
         <img src="${shop.image}" alt="${shop.name}">
-        <span class="delivery-pill">⏱️ ${shop.deliveryTime}</span>
+        <span class="delivery-pill" style="${!isOpen ? 'background:#dc2626; color:#fff;' : ''}">
+          ${isOpen ? '⏱️ ' + shop.deliveryTime : '🔴 Currently Closed'}
+        </span>
       </div>
       <div class="shop-info">
         <div class="shop-title-row">
           <h3 class="shop-name">${shop.name}</h3>
           <span class="rating-badge">★ ${shop.rating}</span>
         </div>
-        <p class="shop-meta">${shop.category}</p>
+        <p class="shop-meta">${shop.category}${!isOpen ? ' • Closed Now' : ''}</p>
       </div>
     `;
-    card.addEventListener("click", () => openShopMenu(shop));
+    card.addEventListener("click", () => {
+      if (!isOpen) {
+        alert(`Sorry, ${shop.name} is currently closed. Please check back later!`);
+        return;
+      }
+      openShopMenu(shop);
+    });
     shopsListEl.appendChild(card);
   });
 }
+
 
 let activeGrocerySubCat = "All";
 
@@ -321,6 +335,22 @@ function renderButtonControls(item, qty) {
   if (!container) return;
   container.innerHTML = "";
 
+  if (item.inStock === false) {
+    const outBadge = document.createElement("span");
+    outBadge.innerText = "Out of Stock";
+    Object.assign(outBadge.style, {
+      display: "inline-block",
+      padding: "6px 10px",
+      background: "#fee2e2",
+      color: "#b91c1c",
+      borderRadius: "8px",
+      fontSize: "12px",
+      fontWeight: "700"
+    });
+    container.appendChild(outBadge);
+    return;
+  }
+
   if (qty === 0) {
     const addBtn = document.createElement("button");
     addBtn.className = "add-btn";
@@ -347,9 +377,15 @@ function renderButtonControls(item, qty) {
   }
 }
 
+
 function updateCart(itemId, change) {
   const item = currentShop.menu.find(m => m.id === itemId);
   if (!item) return;
+
+  if (item.inStock === false && change > 0) {
+    alert("Sorry, this item is currently out of stock.");
+    return;
+  }
 
   if (!cart[itemId]) {
     cart[itemId] = { ...item, qty: 0, shopName: currentShop.name };
@@ -362,6 +398,8 @@ function updateCart(itemId, change) {
   renderButtonControls(item, newQty);
   updateFloatingCart();
 }
+
+
 
 function updateFloatingCart() {
   const items = Object.values(cart);
