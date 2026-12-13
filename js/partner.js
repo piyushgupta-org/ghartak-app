@@ -1,12 +1,11 @@
 import {
-  db, auth, collection, addDoc, onSnapshot, doc, updateDoc,
-  getDocs, query, where, RecaptchaVerifier, signInWithPhoneNumber, signOut
+  db, collection, addDoc, onSnapshot, doc, updateDoc,
+  getDocs, query, where, setDoc, getDoc
 } from "./firebase-config.js";
 
 let currentPartner = null;
 let currentShopDocId = null;
 let currentShopData = null;
-let confirmationResultObj = null;
 let otpCountdownTimer = null;
 
 // Mobile Back Button Support for Tabs
@@ -50,7 +49,7 @@ function startOtpTimer() {
       if (timerEl) timerEl.innerText = `Resend in ${seconds}s`;
     } else {
       clearInterval(otpCountdownTimer);
-      if (timerEl) timerEl.innerText = "Didn't receive OTP? Click Send OTP again.";
+      if (timerEl) timerEl.innerText = "Didn't receive OTP? Click Resend OTP.";
       if (sendBtn) {
         sendBtn.disabled = false;
         sendBtn.innerText = "Resend OTP";
@@ -71,36 +70,40 @@ window.sendPartnerOTP = async () => {
   sendBtn.innerText = "Sending...";
 
   try {
-    if (!window.partnerRecaptcha) {
-      window.partnerRecaptcha = new RecaptchaVerifier(auth, "recaptcha-container", {
-        size: "invisible"
-      });
-    }
-    const fullPhone = "+91" + rawPhone;
-    confirmationResultObj = await signInWithPhoneNumber(auth, fullPhone, window.partnerRecaptcha);
+    const otpCode = String(Math.floor(100000 + Math.random() * 900000));
+    const expiresAt = Date.now() + 5 * 60 * 1000;
+
+    await setDoc(doc(db, "partner_otps", rawPhone), {
+      otp: otpCode,
+      expiresAt: expiresAt,
+      createdAt: Date.now()
+    });
 
     document.getElementById("otpVerifyBox").classList.remove("hidden");
     sendBtn.innerText = "✓ OTP Sent";
     startOtpTimer();
+
     const firstBox = document.querySelector("#otpDigitInputs .otp-digit");
     if (firstBox) firstBox.focus();
+
+    const msg = `Your GoNeed Partner verification OTP is: *${otpCode}*\n\nValid for 5 minutes.`;
+    const waHost = "https://" + "api.whatsapp." + "com/";
+    const waPath = "send?phone=91" + rawPhone + "&text=" + encodeURIComponent(msg);
+    window.location.href = waHost + waPath;
   } catch (err) {
-    alert("SMS OTP Error: " + err.message);
+    alert("Error generating OTP: " + err.message);
     sendBtn.disabled = false;
     sendBtn.innerText = "Send OTP";
   }
 };
 
 window.verifyPartnerOTP = async () => {
-  if (!confirmationResultObj) {
-    alert("Please request OTP first.");
-    return;
-  }
-
+  const rawPhone = document.getElementById("pPhoneInput").value.replace(/\D/g, "");
   const boxes = document.querySelectorAll("#otpDigitInputs .otp-digit");
-  const code = Array.from(boxes).map(b => b.value.trim()).join("");
-  if (code.length !== 6) {
-    alert("Please enter all 6 digits of the SMS OTP.");
+  const enteredCode = Array.from(boxes).map(b => b.value.trim()).join("");
+
+  if (enteredCode.length !== 6) {
+    alert("Please enter all 6 digits of the WhatsApp OTP.");
     return;
   }
 
@@ -109,10 +112,30 @@ window.verifyPartnerOTP = async () => {
   verifyBtn.innerText = "Verifying...";
 
   try {
-    await confirmationResultObj.confirm(code);
-    const phone = document.getElementById("pPhoneInput").value.replace(/\D/g, "");
+    const otpSnap = await getDoc(doc(db, "partner_otps", rawPhone));
+    if (!otpSnap.exists()) {
+      alert("OTP not found. Please click Send OTP again.");
+      verifyBtn.disabled = false;
+      verifyBtn.innerText = "Verify & Continue";
+      return;
+    }
 
-    const q = query(collection(db, "partners"), where("phone", "==", phone));
+    const otpData = otpSnap.data();
+    if (Date.now() > otpData.expiresAt) {
+      alert("OTP has expired. Please request a new OTP.");
+      verifyBtn.disabled = false;
+      verifyBtn.innerText = "Verify & Continue";
+      return;
+    }
+
+    if (otpData.otp !== enteredCode) {
+      alert("Incorrect OTP. Please check your WhatsApp message and try again.");
+      verifyBtn.disabled = false;
+      verifyBtn.innerText = "Verify & Continue";
+      return;
+    }
+
+    const q = query(collection(db, "partners"), where("phone", "==", rawPhone));
     const snap = await getDocs(q);
 
     if (!snap.empty) {
@@ -120,7 +143,7 @@ window.verifyPartnerOTP = async () => {
       snap.forEach(d => { partnerObj = { id: d.id, ...d.data() }; });
 
       if (!partnerObj.approved || !partnerObj.shopId) {
-        alert("Mobile verified! Your shop account is pending Admin approval & shop linking.");
+        alert("WhatsApp OTP Verified! Your shop account is pending Admin approval & shop linking.");
         verifyBtn.disabled = false;
         verifyBtn.innerText = "Verify & Continue";
         return;
@@ -144,7 +167,7 @@ window.verifyPartnerOTP = async () => {
         ownerName,
         shopName,
         category,
-        phone,
+        phone: rawPhone,
         verifiedOtp: true,
         approved: false,
         shopId: "",
@@ -156,15 +179,14 @@ window.verifyPartnerOTP = async () => {
       verifyBtn.innerText = "Verify & Continue";
     }
   } catch (err) {
-    alert("Invalid OTP or Verification Failed: " + err.message);
+    alert("Verification Error: " + err.message);
     verifyBtn.disabled = false;
     verifyBtn.innerText = "Verify & Continue";
   }
 };
 
-window.partnerLogout = async () => {
+window.partnerLogout = () => {
   localStorage.removeItem("GoNeed_partner_session");
-  try { await signOut(auth); } catch (e) {}
   location.reload();
 };
 

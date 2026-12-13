@@ -3,11 +3,9 @@ const path = "/firebasejs/13.4.0/";
 
 const appUrl = "https://" + host + path + "firebase-app.js";
 const dbUrl = "https://" + host + path + "firebase-firestore.js";
-const authUrl = "https://" + host + path + "firebase-auth.js";
 
 const { initializeApp } = await import(appUrl);
 const firestoreModule = await import(dbUrl);
-const authModule = await import(authUrl);
 
 const firebaseConfig = {
     apiKey: "AIzaSyDNqT76irK_MGH3n1P3ZvhhdxtlxWJqBLM",
@@ -20,6 +18,4 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 export const db = firestoreModule.getFirestore(app);
-export const auth = authModule.getAuth(app);
-export const { collection, addDoc, onSnapshot, doc, updateDoc, setDoc, deleteDoc, query, where, getDocs } = firestoreModule;
-export const { RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged, signOut } = authModule;
+export const { collection, addDoc, onSnapshot, doc, updateDoc, setDoc, deleteDoc, query, where, getDocs, getDoc } = firestoreModule;
