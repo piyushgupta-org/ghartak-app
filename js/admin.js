@@ -526,9 +526,10 @@ window.deletePharmacyItem = async (id) => {
     await deleteDoc(doc(db, "medicines", id));
   }
 };
-
-// 12. Shop Partners Approval & Shop Linking Logic
+// 12. Shop Partners Approval & Auto-Create Shop Logic
 let adminLiveShops = [];
+let adminPartnersMap = {};
+
 onSnapshot(collection(db, "shops"), (snap) => {
   adminLiveShops = [];
   snap.forEach((d) => adminLiveShops.push({ id: d.id, ...d.data() }));
@@ -536,16 +537,32 @@ onSnapshot(collection(db, "shops"), (snap) => {
 
 window.approveShopPartner = async function(partnerId) {
   const selectEl = document.getElementById("link-shop-" + partnerId);
-  const selectedShopId = selectEl ? selectEl.value : "";
-  if (!selectedShopId) {
-    alert("Please select a shop from the dropdown first to link with this partner.");
-    return;
+  let targetShopId = selectEl ? selectEl.value : "";
+  const partnerData = adminPartnersMap[partnerId] || {};
+
+  try {
+    if (!targetShopId) {
+      const newShopRef = await addDoc(collection(db, "shops"), {
+        name: partnerData.shopName || "New Restaurant",
+        category: partnerData.category || "Food",
+        deliveryTime: "20-25 mins",
+        rating: "4.5",
+        image: "icon.png",
+        isOpen: true,
+        menu: [],
+        createdAt: Date.now()
+      });
+      targetShopId = newShopRef.id;
+    }
+
+    await updateDoc(doc(db, "partners", partnerId), {
+      approved: true,
+      shopId: targetShopId
+    });
+    alert("Restaurant approved & live on Customer App!");
+  } catch (err) {
+    alert("Error approving partner: " + err.message);
   }
-  await updateDoc(doc(db, "partners", partnerId), {
-    approved: true,
-    shopId: selectedShopId
-  });
-  alert("Shop Partner approved and linked!");
 };
 
 window.suspendShopPartner = async function(partnerId) {
@@ -564,9 +581,11 @@ onSnapshot(collection(db, "partners"), (snapshot) => {
   const listEl = document.getElementById("shopPartnersList");
   if (!listEl) return;
   listEl.innerHTML = "";
+  adminPartnersMap = {};
 
   snapshot.forEach((docSnap) => {
     const p = docSnap.data();
+    adminPartnersMap[docSnap.id] = p;
     const isApproved = p.approved === true;
     const statusColor = isApproved ? "#10b981" : "#f59e0b";
 
@@ -585,13 +604,13 @@ onSnapshot(collection(db, "partners"), (snapshot) => {
         </div>
         <div style="margin-bottom:8px;">
           <select id="link-shop-${docSnap.id}" style="width:100%; padding:8px; border-radius:6px; border:1px solid #cbd5e1; font-size:13px;">
-            <option value="">-- Select Shop to Link --</option>
+            <option value="">✨ Auto-Create New Shop (or pick existing)</option>
             ${shopOptions}
           </select>
         </div>
         <div>
           ${!isApproved
-            ? `<button onclick="approveShopPartner('${docSnap.id}')" style="background:#10b981; color:#fff; border:none; padding:6px 12px; border-radius:5px; cursor:pointer; margin-right:5px;">Approve & Link</button>`
+            ? `<button onclick="approveShopPartner('${docSnap.id}')" style="background:#10b981; color:#fff; border:none; padding:6px 12px; border-radius:5px; cursor:pointer; margin-right:5px;">Approve & Go Live</button>`
             : `<button onclick="suspendShopPartner('${docSnap.id}')" style="background:#f59e0b; color:#fff; border:none; padding:6px 12px; border-radius:5px; cursor:pointer; margin-right:5px;">Suspend</button>`}
           <button onclick="deleteShopPartner('${docSnap.id}')" style="background:#ef4444; color:#fff; border:none; padding:6px 12px; border-radius:5px; cursor:pointer;">Delete</button>
         </div>
@@ -602,5 +621,3 @@ onSnapshot(collection(db, "partners"), (snapshot) => {
     listEl.innerHTML = "<p style='color:#666;'>No shop partners registered yet.</p>";
   }
 });
-
-
