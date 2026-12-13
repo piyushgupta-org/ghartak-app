@@ -514,3 +514,91 @@ window.addEventListener("DOMContentLoaded", () => {
     initPartnerDashboard(saved);
   }
 });
+
+/* =========================================================
+   PARTNER NEW ORDER ALERT TONE & MOBILE NOTIFICATION
+   ========================================================= */
+(function initPartnerOrderAlerts() {
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  }
+
+  document.addEventListener("click", () => {
+    if ("Notification" in window && Notification.permission === "default") {
+      Notification.requestPermission().catch(() => {});
+    }
+  }, { once: true });
+
+  function playPartnerBell() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const now = ctx.currentTime;
+
+      [0, 0.22, 0.44].forEach((offset) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(880, now + offset);
+        gain.gain.setValueAtTime(0.25, now + offset);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.18);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + offset);
+        osc.stop(now + offset + 0.19);
+      });
+    } catch (e) {}
+  }
+
+  async function notifyPartner(title, bodyText) {
+    playPartnerBell();
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    try {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (reg && reg.showNotification) {
+        reg.showNotification(title, {
+          body: bodyText,
+          icon: "/partner.png",
+          badge: "/partner.png",
+          vibrate: [300, 100, 300]
+        });
+      }
+    } catch (e) {}
+  }
+
+  const seenOrderIds = new Set();
+  let initialScanDone = false;
+
+  onSnapshot(collection(db, "orders"), (snap) => {
+    const saved = JSON.parse(localStorage.getItem("GoNeed_partner_session") || "null");
+    if (!saved || !saved.shopName) return;
+    const myShopName = (currentShopData && currentShopData.name) || saved.shopName;
+
+    snap.forEach((docSnap) => {
+      const id = docSnap.id;
+      const o = docSnap.data();
+      const items = o.items || [];
+      const myItems = items.filter(i => (i.shopName || "").toLowerCase() === myShopName.toLowerCase());
+
+      if (myItems.length === 0) return;
+
+      if (!initialScanDone) {
+        seenOrderIds.add(id);
+        return;
+      }
+
+      if (!seenOrderIds.has(id) && o.status !== "Cancelled") {
+        seenOrderIds.add(id);
+        const shopTotal = myItems.reduce((s, i) => s + ((Number(i.price) || 0) * (Number(i.qty) || 1)), 0);
+        notifyPartner(
+          "New Order Received! 🔔",
+          `Order #${id.slice(0, 6).toUpperCase()} • ₹${shopTotal} (${myItems.length} Items) — Tap to prepare.`
+        );
+      }
+    });
+
+    initialScanDone = true;
+  });
+})();
+

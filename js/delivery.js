@@ -173,3 +173,92 @@ window.showQR = function(amount, orderId) {
   document.getElementById("qrModal").style.display = "flex";
 };
 
+/* =========================================================
+   RIDER NEW DELIVERY ALERT TONE & MOBILE NOTIFICATION
+   ========================================================= */
+(function initRiderDeliveryAlerts() {
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  }
+
+  document.addEventListener("click", () => {
+    if ("Notification" in window && Notification.permission === "default") {
+      Notification.requestPermission().catch(() => {});
+    }
+  }, { once: true });
+
+  function playRiderHorn() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const now = ctx.currentTime;
+
+      [0, 0.25].forEach((offset) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(660, now + offset);
+        osc.frequency.setValueAtTime(990, now + offset + 0.1);
+        gain.gain.setValueAtTime(0.25, now + offset);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.2);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + offset);
+        osc.stop(now + offset + 0.21);
+      });
+    } catch (e) {}
+  }
+
+  async function notifyRider(title, bodyText) {
+    playRiderHorn();
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    try {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (reg && reg.showNotification) {
+        reg.showNotification(title, {
+          body: bodyText,
+          icon: "/delivery.png",
+          badge: "/delivery.png",
+          vibrate: [250, 100, 250]
+        });
+      }
+    } catch (e) {}
+  }
+
+  const knownOrders = {};
+  let riderScanDone = false;
+
+  onSnapshot(collection(db, "orders"), (snap) => {
+    snap.forEach((docSnap) => {
+      const id = docSnap.id;
+      const o = docSnap.data();
+      const stateKey = `${o.status || "Pending"}_${o.shopReady ? "ready" : "wait"}`;
+
+      if (!riderScanDone) {
+        knownOrders[id] = stateKey;
+        return;
+      }
+
+      if (!(id in knownOrders) && o.status !== "Delivered" && o.status !== "Cancelled") {
+        knownOrders[id] = stateKey;
+        notifyRider(
+          "New Delivery Request! 🛵",
+          `Order #${id.slice(0, 6).toUpperCase()} • ₹${o.grandTotal} — Customer: ${o.customerName}.`
+        );
+      } else if (knownOrders[id] !== stateKey) {
+        knownOrders[id] = stateKey;
+        if (o.shopReady && o.status !== "Delivered" && o.status !== "Cancelled") {
+          notifyRider(
+            "Order Ready for Pickup! 📦",
+            `Order #${id.slice(0, 6).toUpperCase()} is packed and ready at the shop.`
+          );
+        }
+      }
+    });
+
+    riderScanDone = true;
+  });
+})();
+
+
