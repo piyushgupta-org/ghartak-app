@@ -8,129 +8,165 @@
   <link rel="apple-touch-icon" href="partner.png" />
   <meta name="theme-color" content="#ffffff" />
   <style>
-    * { box-sizing: border-box; }
-    body { font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; margin: 0; padding: 0 0 80px 0; color: #0f172a; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #f8fafc; margin: 0; padding: 0 0 80px 0; color: #0f172a; }
     .hidden { display: none !important; }
+    .auth-wrap { max-width: 400px; margin: 24px auto; background: #fff; padding: 28px 22px; border-radius: 20px; box-shadow: 0 8px 24px rgba(15,23,42,0.06); text-align: center; }
+    .auth-logo { width: 68px; height: 68px; border-radius: 16px; margin-bottom: 10px; box-shadow: 0 4px 12px rgba(8,59,39,0.15); }
+    .field-label { display: block; text-align: left; font-size: 12px; font-weight: 700; color: #334155; margin: 12px 0 4px 2px; }
+    .input-box { width: 100%; padding: 12px 14px; border: 1.5px solid #e2e8f0; border-radius: 12px; font-size: 14px; background: #fff; outline: none; }
+    .input-box:focus { border-color: #083b27; }
+    .phone-row { display: flex; gap: 8px; align-items: center; }
+    .otp-grid { display: flex; justify-content: space-between; gap: 8px; margin: 10px 0; }
+    .otp-digit { width: 44px; height: 48px; text-align: center; font-size: 18px; font-weight: 800; border: 1.5px solid #cbd5e1; border-radius: 10px; background: #f8fafc; }
+    .otp-digit:focus { border-color: #083b27; background: #fff; outline: none; }
+    .btn { padding: 12px 16px; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; font-size: 14px; transition: opacity 0.2s; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: #083b27; color: #fff; width: 100%; }
+    .btn-green { background: #059669; color: #fff; }
+    .btn-amber { background: #d97706; color: #fff; }
     .header { background: #083b27; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
-    .header h2 { margin: 0; font-size: 17px; }
-    .header small { color: #a7f3d0; font-size: 12px; }
-    .container { max-width: 520px; margin: 0 auto; padding: 14px; }
-    .card { background: #fff; padding: 16px; border-radius: 12px; margin-bottom: 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
-    .login-box { max-width: 380px; margin: 36px auto; background: #fff; padding: 24px; border-radius: 14px; text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
-    input, select, textarea { width: 100%; padding: 11px 12px; margin: 7px 0; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; }
-    .btn { padding: 11px 14px; border: none; border-radius: 8px; color: #fff; font-weight: 700; cursor: pointer; font-size: 14px; display: inline-block; text-align: center; }
-    .btn-green { background: #059669; }
-    .btn-dark { background: #083b27; }
-    .btn-blue { background: #2563eb; }
-    .btn-red { background: #dc2626; }
-    .btn-amber { background: #d97706; }
-    .status-banner { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-radius: 12px; margin-bottom: 14px; font-weight: 700; }
-    .status-open { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
-    .status-closed { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
-    .item-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid #f1f5f9; }
+    .container { max-width: 500px; margin: 0 auto; padding: 14px; }
+    .card { background: #fff; padding: 16px; border-radius: 16px; margin-bottom: 14px; border: 1px solid #f1f5f9; box-shadow: 0 2px 8px rgba(15,23,42,0.04); }
+    .switch { position: relative; display: inline-block; width: 52px; height: 28px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #cbd5e1; transition: .3s; border-radius: 30px; }
+    .slider:before { position: absolute; content: ""; height: 22px; width: 22px; left: 3px; bottom: 3px; background-color: white; transition: .3s; border-radius: 50%; }
+    input:checked + .slider { background-color: #10b981; }
+    input:checked + .slider:before { transform: translateX(24px); }
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .stat-card { background: #fff; padding: 14px 16px; border-radius: 16px; border: 1px solid #f1f5f9; box-shadow: 0 2px 8px rgba(15,23,42,0.04); }
+    .pill-stock { padding: 5px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; border: none; cursor: pointer; }
+    .pill-in { background: #dcfce7; color: #15803d; }
+    .pill-out { background: #fee2e2; color: #b91c1c; }
+    .item-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #f1f5f9; }
     .item-row:last-child { border-bottom: none; }
-    .badge { padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; }
-    .badge-in { background: #dcfce7; color: #15803d; }
-    .badge-out { background: #fee2e2; color: #b91c1c; }
-    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 56px; background: #fff; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-around; align-items: center; z-index: 999; }
-    .nav-btn { background: none; border: none; color: #64748b; font-size: 12px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; padding: 6px 14px; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 60px; background: #fff; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-around; align-items: center; z-index: 999; }
+    .nav-btn { background: none; border: none; color: #64748b; font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
     .nav-btn.active { color: #083b27; }
   </style>
 </head>
 <body>
 
-      <!-- Login & Registration Screen -->
-  <div id="partnerAuthScreen" class="login-box">
-    <img src="partner.png" alt="GoNeed Partner" style="width:64px; height:64px; border-radius:14px; margin-bottom:8px;">
-    <h2 style="margin:4px 0;">GoNeed Partner</h2>
-    <p style="color:#64748b; font-size:13px; margin-bottom:16px;">Manage your shop, menu & orders</p>
+    <!-- Partner OTP Registration & Login Screen -->
+  <div id="partnerAuthScreen" class="auth-wrap">
+    <img src="partner.png" alt="GoNeed Partner" class="auth-logo">
+    <h2 style="margin:4px 0; font-size:21px;">Partner Registration</h2>
+    <p style="color:#64748b; font-size:13px; margin:0 0 14px 0;">Verify mobile via OTP to login or register shop</p>
 
-    <div id="partnerLoginBox">
-      <input type="tel" id="pLoginPhone" placeholder="Registered Mobile Number (10 Digits)">
-      <input type="password" id="pLoginPass" placeholder="Password">
-      <button onclick="partnerLogin()" class="btn btn-dark" style="width:100%; margin-top:8px;">Login to Shop</button>
-      <p style="font-size:13px; margin-top:16px;">New Shop Owner? <a href="#" onclick="togglePartnerAuth('signup')" style="color:#059669; font-weight:700;">Register Shop</a></p>
-    </div>
+    <div id="regDetailsFields">
+      <label class="field-label">Owner Name (For New Shop)</label>
+      <input type="text" id="pRegOwner" class="input-box" placeholder="e.g. Rajesh Kumar">
 
-    <div id="partnerSignupBox" class="hidden">
-      <input type="text" id="pRegOwner" placeholder="Owner Full Name">
-      <input type="text" id="pRegShopName" placeholder="Shop / Restaurant Name">
-      <select id="pRegCategory">
+      <label class="field-label">Shop / Restaurant Name</label>
+      <input type="text" id="pRegShopName" class="input-box" placeholder="e.g. Kumar Grocery & Sweet Mart">
+
+      <label class="field-label">Shop Category</label>
+      <select id="pRegCategory" class="input-box">
         <option value="Sweets & Snacks">Sweets & Snacks</option>
         <option value="Lunch & Dinner">Lunch & Dinner</option>
         <option value="Grocery">Grocery</option>
       </select>
-      <input type="tel" id="pRegPhone" placeholder="Mobile Number (10 Digits)">
-      <input type="password" id="pRegPass" placeholder="Create Password">
-      <button onclick="partnerSignup()" class="btn btn-green" style="width:100%; margin-top:8px;">Submit Partner Request</button>
-      <p style="font-size:13px; margin-top:16px;">Already registered? <a href="#" onclick="togglePartnerAuth('login')" style="color:#083b27; font-weight:700;">Login Here</a></p>
+    </div>
+
+    <label class="field-label">Mobile Number</label>
+    <div class="phone-row">
+      <input type="tel" id="pPhoneInput" class="input-box" placeholder="+91 98765 43210" maxlength="10" style="flex:1;">
+      <button id="sendOtpBtn" onclick="sendPartnerOTP()" class="btn btn-green" style="white-space:nowrap; padding:12px 14px;">Send OTP</button>
+    </div>
+
+    <div id="recaptcha-container" style="margin-top:8px;"></div>
+
+    <!-- 6-Digit SMS OTP Section -->
+    <div id="otpVerifyBox" class="hidden" style="margin-top:14px;">
+      <label class="field-label" style="text-align:center;">Enter 6-Digit SMS OTP</label>
+      <div class="otp-grid" id="otpDigitInputs">
+        <input type="tel" maxlength="1" class="otp-digit" inputmode="numeric">
+        <input type="tel" maxlength="1" class="otp-digit" inputmode="numeric">
+        <input type="tel" maxlength="1" class="otp-digit" inputmode="numeric">
+        <input type="tel" maxlength="1" class="otp-digit" inputmode="numeric">
+        <input type="tel" maxlength="1" class="otp-digit" inputmode="numeric">
+        <input type="tel" maxlength="1" class="otp-digit" inputmode="numeric">
+      </div>
+      <div id="otpTimerText" style="font-size:12px; color:#64748b; margin-bottom:12px;">Resend in 35s</div>
+      <button id="verifyOtpBtn" onclick="verifyPartnerOTP()" class="btn btn-primary">Verify & Continue</button>
     </div>
   </div>
 
-  <!-- Main Shop Dashboard -->
+  <!-- Main Partner Dashboard -->
   <div id="partnerDashboard" class="hidden">
     <div class="header">
       <div>
-        <h2 id="dashShopName">My Shop</h2>
-        <small id="dashOwnerPhone">Verified Partner</small>
+        <div style="font-weight:800; font-size:16px;" id="dashShopName">GoNeed Partner</div>
+        <small style="color:#a7f3d0; font-size:11px;" id="dashOwnerPhone">Verified Shop</small>
       </div>
-      <button onclick="partnerLogout()" class="btn btn-red" style="padding:6px 12px; font-size:12px;">Logout</button>
+      <button onclick="partnerLogout()" style="background:rgba(255,255,255,0.15); color:#fff; border:none; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">Logout</button>
     </div>
 
     <div class="container">
-      <!-- Live Shop Open/Close Toggle -->
-      <div id="shopStatusBanner" class="status-banner status-open">
+      <!-- Shop Open / Close Toggle Card -->
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
         <div>
-          <div id="shopStatusLabel" style="font-size:15px;">Shop is OPEN</div>
-          <small style="font-weight:500;">Accepting customer orders</small>
+          <div id="shopStatusLabel" style="font-weight:800; font-size:16px; color:#059669;">Shop is OPEN</div>
+          <div style="font-size:12px; color:#64748b; margin-top:2px;" id="shopTimingLabel">08:00 AM - 10:00 PM</div>
+          <div id="shopAcceptingSub" style="font-size:11px; color:#059669; font-weight:600; margin-top:4px;">● Currently accepting orders</div>
         </div>
-        <button id="toggleShopOpenBtn" onclick="toggleShopStatus()" class="btn btn-red" style="padding:8px 14px; font-size:13px;">Close Shop</button>
+        <label class="switch">
+          <input type="checkbox" id="shopOpenSwitch" checked onchange="toggleShopStatus()">
+          <span class="slider"></span>
+        </label>
       </div>
 
-      <!-- Tab 1: Live Orders & Today's Sales -->
-      <div id="tabOrdersView">
-        <div class="card" style="display:flex; justify-content:space-around; text-align:center; background:#ecfdf5; border:1px solid #a7f3d0;">
-          <div>
-            <small style="color:#065f46; font-weight:600;">Today's Orders</small><br>
-            <strong id="pTodayOrdersCount" style="font-size:20px; color:#047857;">0</strong>
-          </div>
-          <div>
-            <small style="color:#065f46; font-weight:600;">Today's Sales</small><br>
-            <strong id="pTodaySalesTotal" style="font-size:20px; color:#047857;">₹0</strong>
-          </div>
+      <!-- Today's Orders & Sales Cards -->
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div style="font-size:12px; color:#64748b; font-weight:600;">📦 Orders</div>
+          <div id="pTodayOrdersCount" style="font-size:22px; font-weight:800; margin-top:4px;">0</div>
         </div>
+        <div class="stat-card">
+          <div style="font-size:12px; color:#64748b; font-weight:600;">📈 Sales</div>
+          <div id="pTodaySalesTotal" style="font-size:22px; font-weight:800; margin-top:4px; color:#059669;">₹0</div>
+        </div>
+      </div>
 
-        <h3 style="font-size:16px; margin:12px 0;">Live Shop Orders</h3>
+            <!-- Tab 1: Live Shop Orders -->
+      <div id="tabOrdersView">
+        <h3 style="font-size:15px; margin:6px 0 10px 2px; color:#334155;">Live Customer Orders</h3>
         <div id="partnerOrdersList">Loading orders...</div>
       </div>
 
-      <!-- Tab 2: Menu, Pricing & Stock Management -->
+      <!-- Tab 2: Menu & Inventory Management -->
       <div id="tabMenuView" class="hidden">
         <div class="card">
-          <h3 style="margin:0 0 10px 0; font-size:16px;">Add New Dish / Item</h3>
-          <input type="text" id="newItemName" placeholder="Item Name (e.g. Paneer Tikka)">
-          <input type="number" id="newItemPrice" placeholder="Selling Price (₹)">
-          <input type="text" id="newItemDesc" placeholder="Short Description (Optional)">
-          <button onclick="addShopMenuItem()" class="btn btn-green" style="width:100%; margin-top:6px;">Add Item to Menu</button>
+          <h3 style="margin:0 0 8px 0; font-size:15px;">Add New Item</h3>
+          <input type="text" id="newItemName" class="input-box" placeholder="Item Name (e.g. Full Cream Milk 1L)">
+          <input type="number" id="newItemPrice" class="input-box" placeholder="Selling Price (₹)" style="margin-top:8px;">
+          <input type="text" id="newItemDesc" class="input-box" placeholder="Short Description (Optional)" style="margin-top:8px;">
+          <button onclick="addShopMenuItem()" class="btn btn-primary" style="margin-top:10px;">+ Add Item to Menu</button>
         </div>
 
         <div class="card">
-          <h3 style="margin:0 0 10px 0; font-size:16px;">Manage Menu & Stock</h3>
+          <h3 style="margin:0 0 10px 0; font-size:15px;">Menu & Inventory Management</h3>
+          <input type="text" id="partnerMenuSearch" class="input-box" placeholder="🔍 Search item name..." oninput="filterPartnerMenu()" style="margin-bottom:10px; background:#f8fafc;">
           <div id="partnerMenuList">Loading menu items...</div>
         </div>
       </div>
 
-      <!-- Tab 3: Shop Profile & Settings -->
-      <div id="tabProfileView" class="hidden">
+      <!-- Tab 3: Payouts & Shop Timings -->
+      <div id="tabPayoutsView" class="hidden">
         <div class="card">
-          <h3 style="margin:0 0 10px 0; font-size:16px;">Shop Settings</h3>
-          <label style="font-size:12px; color:#64748b; font-weight:700;">Delivery Time (e.g. 20-25 mins)</label>
-          <input type="text" id="editDeliveryTime" placeholder="20-25 mins">
-          <button onclick="saveShopSettings()" class="btn btn-dark" style="width:100%; margin-top:8px;">Save Settings</button>
+          <h3 style="margin:0 0 6px 0; font-size:15px;">Total Settlement Summary</h3>
+          <p style="font-size:12px; color:#64748b; margin:0 0 10px 0;">All-time delivered orders revenue for your shop</p>
+          <div style="font-size:26px; font-weight:800; color:#083b27;" id="pAllTimeSales">₹0</div>
         </div>
-        <div class="card" style="text-align:center;">
-          <p style="font-size:13px; color:#64748b; margin:0 0 8px 0;">Need help with your partner account?</p>
-          <a href="tel:+919696918465" class="btn btn-blue" style="width:100%; text-decoration:none;">Call GoNeed Support</a>
+
+        <div class="card">
+          <h3 style="margin:0 0 8px 0; font-size:15px;">Shop Timings & Delivery</h3>
+          <label class="field-label">Shop Open Hours</label>
+          <input type="text" id="editShopTiming" class="input-box" placeholder="08:00 AM - 10:00 PM">
+          <label class="field-label">Estimated Delivery Time</label>
+          <input type="text" id="editDeliveryTime" class="input-box" placeholder="20-25 mins">
+          <button onclick="saveShopSettings()" class="btn btn-primary" style="margin-top:10px;">Save Shop Info</button>
         </div>
       </div>
     </div>
@@ -138,16 +174,16 @@
     <!-- Bottom 3-Tab Navigation -->
     <div class="bottom-nav">
       <button id="pNavOrders" class="nav-btn active" onclick="switchPartnerTab('orders')">
-        <span style="font-size:18px;">📦</span>
+        <span style="font-size:18px;">📋</span>
         <span>Orders</span>
       </button>
       <button id="pNavMenu" class="nav-btn" onclick="switchPartnerTab('menu')">
-        <span style="font-size:18px;">📋</span>
-        <span>Menu & Stock</span>
+        <span style="font-size:18px;">🍴</span>
+        <span>Menu</span>
       </button>
-      <button id="pNavProfile" class="nav-btn" onclick="switchPartnerTab('profile')">
-        <span style="font-size:18px;">🏪</span>
-        <span>Shop Info</span>
+      <button id="pNavPayouts" class="nav-btn" onclick="switchPartnerTab('payouts')">
+        <span style="font-size:18px;">💳</span>
+        <span>Payouts</span>
       </button>
     </div>
   </div>
